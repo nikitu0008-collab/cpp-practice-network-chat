@@ -1,0 +1,8 @@
+-std=c++23
+-Wall
+-Wextra
+-pedantic
+-Iinclude
+-Isrc
+-DWIN32_LEAN_AND_MEAN
+-D_WIN32_WINNT=0x0A00

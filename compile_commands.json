@@ -1,0 +1,70 @@
+[
+  {
+    "directory": "F:\\3 Курс\\Учебная Практика\\KarevoPractica",
+    "file": "F:\\3 Курс\\Учебная Практика\\KarevoPractica\\src\\main.cpp",
+    "arguments": [
+      "g++",
+      "-std=c++23",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "-Iinclude",
+      "-Isrc",
+      "-DWIN32_LEAN_AND_MEAN",
+      "-D_WIN32_WINNT=0x0A00",
+      "-c",
+      "F:\\3 Курс\\Учебная Практика\\KarevoPractica\\src\\main.cpp"
+    ]
+  },
+  {
+    "directory": "F:\\3 Курс\\Учебная Практика\\KarevoPractica",
+    "file": "F:\\3 Курс\\Учебная Практика\\KarevoPractica\\src\\TcpServer.cpp",
+    "arguments": [
+      "g++",
+      "-std=c++23",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "-Iinclude",
+      "-Isrc",
+      "-DWIN32_LEAN_AND_MEAN",
+      "-D_WIN32_WINNT=0x0A00",
+      "-c",
+      "F:\\3 Курс\\Учебная Практика\\KarevoPractica\\src\\TcpServer.cpp"
+    ]
+  },
+  {
+    "directory": "F:\\3 Курс\\Учебная Практика\\KarevoPractica",
+    "file": "F:\\3 Курс\\Учебная Практика\\KarevoPractica\\src\\TcpClient.cpp",
+    "arguments": [
+      "g++",
+      "-std=c++23",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "-Iinclude",
+      "-Isrc",
+      "-DWIN32_LEAN_AND_MEAN",
+      "-D_WIN32_WINNT=0x0A00",
+      "-c",
+      "F:\\3 Курс\\Учебная Практика\\KarevoPractica\\src\\TcpClient.cpp"
+    ]
+  },
+  {
+    "directory": "F:\\3 Курс\\Учебная Практика\\KarevoPractica",
+    "file": "F:\\3 Курс\\Учебная Практика\\KarevoPractica\\src\\UdpSocket.cpp",
+    "arguments": [
+      "g++",
+      "-std=c++23",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "-Iinclude",
+      "-Isrc",
+      "-DWIN32_LEAN_AND_MEAN",
+      "-D_WIN32_WINNT=0x0A00",
+      "-c",
+      "F:\\3 Курс\\Учебная Практика\\KarevoPractica\\src\\UdpSocket.cpp"
+    ]
+  }
+]

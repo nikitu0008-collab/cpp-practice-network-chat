@@ -1,0 +1,112 @@
+#pragma once
+
+#include <chrono>
+#include <cstdint>
+#include <optional>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#include <ws2def.h>
+using SocketHandle = SOCKET;
+inline constexpr SocketHandle kInvalidSocket = INVALID_SOCKET;
+#else
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <unistd.h>
+using SocketHandle = int;
+inline constexpr SocketHandle kInvalidSocket = -1;
+#endif
+
+inline constexpr uint16_t kChatPort = 49500;
+inline constexpr const char* kProto = "ITTOP|1";
+
+struct Peer {
+    std::string id;
+    std::string nick;
+    std::string ip;
+    uint16_t port = kChatPort;
+    std::chrono::steady_clock::time_point lastSeen = std::chrono::steady_clock::now();
+};
+
+struct ChatMessage {
+    std::string type;     // HELLO, BYE, MSG, ACK
+    std::string senderId;
+    std::string nick;
+    std::string payload;
+};
+
+inline void closeSocket(SocketHandle& s) {
+    if (s == kInvalidSocket) return;
+#ifdef _WIN32
+    ::closesocket(s);
+#else
+    ::close(s);
+#endif
+    s = kInvalidSocket;
+}
+
+inline bool netStartup() {
+#ifdef _WIN32
+    WSADATA wsa{};
+    return WSAStartup(MAKEWORD(2, 2), &wsa) == 0;
+#else
+    return true;
+#endif
+}
+
+inline void netCleanup() {
+#ifdef _WIN32
+    WSACleanup();
+#endif
+}
+
+inline std::string makeMessage(const std::string& type,
+                               const std::string& senderId,
+                               const std::string& nick,
+                               const std::string& payload) {
+    // ITTOP|1|<TYPE>|<SENDER_ID>|<NICKNAME>|<PAYLOAD>
+    std::string msg = std::string(kProto) + "|" + type + "|" + senderId + "|" + nick + "|" + payload;
+    if (msg.empty() || msg.back() != '\n') msg.push_back('\n');
+    return msg;
+}
+
+inline bool parseMessage(const std::string& line, ChatMessage& out) {
+    std::string s = line;
+    if (!s.empty() && s.back() == '\r') s.pop_back();
+    if (!s.empty() && s.back() == '\n') s.pop_back();
+
+    // Split into 6 parts max: ITTOP|1|TYPE|SENDER_ID|NICK|PAYLOAD(rest)
+    std::vector<std::string> parts;
+    size_t start = 0;
+    for (int i = 0; i < 5; ++i) {
+        size_t pos = s.find('|', start);
+        if (pos == std::string::npos) return false;
+        parts.push_back(s.substr(start, pos - start));
+        start = pos + 1;
+    }
+    parts.push_back(s.substr(start)); // payload (may contain '|')
+
+    if (parts.size() != 6) return false;
+    if (parts[0] != "ITTOP" || parts[1] != "1") return false;
+
+    out.type = parts[2];
+    out.senderId = parts[3];
+    out.nick = parts[4];
+    out.payload = parts[5];
+    return true;
+}
+
+inline std::string trim(const std::string& s) {
+    size_t a = s.find_first_not_of(" \t\r\n");
+    if (a == std::string::npos) return {};
+    size_t b = s.find_last_not_of(" \t\r\n");
+    return s.substr(a, b - a + 1);
+}
