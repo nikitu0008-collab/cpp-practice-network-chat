@@ -1,9 +1,8 @@
 #include "TcpServer.hpp"
 
+#include <chrono>
 #include <iostream>
-#include <print>
-
-TcpServer::TcpServer() = default;
+#include <thread>
 
 TcpServer::~TcpServer() {
     close();
@@ -12,21 +11,19 @@ TcpServer::~TcpServer() {
 auto TcpServer::listen(uint16_t port, int backlog) -> bool {
     (void)port;
     (void)backlog;
-    std::println("[TCP] TODO: implement listen() (skeleton).");
+    std::cout << "[TCP] TODO: implement listen() (skeleton)\n";
     return false;
 }
 
-auto TcpServer::acceptLoop(std::atomic<bool>& running,
-                           std::vector<Peer>& peers,
-                           std::mutex& peersMutex,
-                           const std::string& selfId,
+auto TcpServer::acceptLoop(std::atomic<bool>& running, PeerManager& peers, const std::string& selfId,
                            const std::string& selfNick) -> void {
-    (void)running;
     (void)peers;
-    (void)peersMutex;
     (void)selfId;
     (void)selfNick;
-    std::println("[TCP] TODO: implement acceptLoop() (skeleton).");
+    while (running.load()) {
+        // TODO: accept(), recvLine(), parseMessage(), вывод, ACK, close.
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    }
 }
 
 auto TcpServer::close() -> void {

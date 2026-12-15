@@ -1,8 +1,6 @@
 #include "TcpClient.hpp"
 
-#include <print>
-
-TcpClient::TcpClient() = default;
+#include <iostream>
 
 TcpClient::~TcpClient() {
     close();
@@ -11,7 +9,7 @@ TcpClient::~TcpClient() {
 auto TcpClient::connectTo(const std::string& ip, uint16_t port) -> bool {
     (void)ip;
     (void)port;
-    std::println("[TCP] TODO: implement connectTo() (skeleton).");
+    std::cout << "[TCP] TODO: implement connectTo() (skeleton)\n";
     close();
     return false;
 }

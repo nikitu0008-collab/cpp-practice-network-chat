@@ -1,13 +1,14 @@
 #pragma once
 
 #include "Common.hpp"
+#include "PeerManager.hpp"
 
 #include <atomic>
 #include <cstdint>
-#include <mutex>
 #include <string>
-#include <vector>
 
+// TCP-сервер: слушает 49500/TCP, принимает входящие соединения,
+// читает одну строку до '\n', выводит сообщение в консоль и отправляет ACK.
 class TcpServer {
 public:
     TcpServer() = default;
@@ -17,10 +18,7 @@ public:
     TcpServer& operator=(const TcpServer&) = delete;
 
     bool listen(uint16_t port, int backlog = 16);
-    void acceptLoop(std::atomic<bool>& running,
-                    std::vector<Peer>& peers,
-                    std::mutex& peersMutex,
-                    const std::string& selfId,
+    void acceptLoop(std::atomic<bool>& running, PeerManager& peers, const std::string& selfId,
                     const std::string& selfNick);
     void close();
     bool isOpen() const;
@@ -31,10 +29,6 @@ private:
     static bool setSocketRecvTimeout(SocketHandle sock, int milliseconds);
     static bool sendAll(SocketHandle sock, const std::string& data);
     static bool recvLine(SocketHandle sock, std::string& line);
-    static void handleClient(SocketHandle clientSock,
-                             const std::string& clientIp,
-                             std::vector<Peer>& peers,
-                             std::mutex& peersMutex,
-                             const std::string& selfId,
-                             const std::string& selfNick);
+    static void handleClient(SocketHandle clientSock, const std::string& clientIp, PeerManager& peers,
+                             const std::string& selfId, const std::string& selfNick);
 };
