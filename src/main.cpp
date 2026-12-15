@@ -20,8 +20,6 @@
 #include <unistd.h>
 #endif
 
-namespace {
-
 std::atomic<bool> gRunning{true};
 
 // Мьютекс консольного вывода (ТЗ: потокобезопасность).
@@ -48,8 +46,6 @@ auto makeDefaultId() -> std::string {
 #endif
     return "1205_" + std::to_string(pid) + "_" + std::to_string(ms % 10000);
 }
-
-} // namespace
 
 auto main() -> int {
     std::signal(SIGINT, signalHandler);
