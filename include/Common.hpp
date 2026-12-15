@@ -7,6 +7,17 @@
 #include <string>
 #include <vector>
 
+// Псевдонимы целочисленных типов фиксированной ширины.
+using u8 = std::uint8_t;
+using u16 = std::uint16_t;
+using u32 = std::uint32_t;
+using u64 = std::uint64_t;
+
+using i8 = std::int8_t;
+using i16 = std::int16_t;
+using i32 = std::int32_t;
+using i64 = std::int64_t;
+
 #ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -25,14 +36,14 @@ using SocketHandle = int;
 inline constexpr SocketHandle kInvalidSocket = -1;
 #endif
 
-inline constexpr uint16_t kChatPort = 49500;
+inline constexpr u16 kChatPort = 49500;
 inline constexpr const char* kProto = "ITTOP|1";
 
 struct Peer {
     std::string id;
     std::string nick;
     std::string ip;
-    uint16_t port = kChatPort;
+    u16 port = kChatPort;
     std::chrono::steady_clock::time_point lastSeen = std::chrono::steady_clock::now();
 };
 

@@ -14,20 +14,20 @@
 // По ТЗ: таблица {SenderID -> {Nickname, IP, LastSeen}}, доступ к ней
 // защищён std::mutex, "мёртвые" пиры (нет пакетов > 10 с) удаляются.
 class PeerManager {
-public:
+  public:
     PeerManager() = default;
 
-    PeerManager(const PeerManager&) = delete;
-    PeerManager& operator=(const PeerManager&) = delete;
+    PeerManager(const PeerManager &) = delete;
+    PeerManager &operator=(const PeerManager &) = delete;
 
     // Добавить нового пира или обновить данные существующего.
-    void addOrUpdate(const Peer& peer);
+    void addOrUpdate(const Peer &peer);
 
     // Удалить пира по SenderID (например, по UDP-пакету BYE).
-    bool remove(const std::string& id);
+    bool remove(const std::string &id);
 
     // Найти пира по SenderID (копия, чтобы не держать мьютекс).
-    std::optional<Peer> find(const std::string& id) const;
+    std::optional<Peer> find(const std::string &id) const;
 
     // Снимок таблицы для вывода в консоль (/list).
     std::vector<Peer> snapshot() const;
@@ -38,7 +38,7 @@ public:
     // дольше maxAge (по ТЗ — 10 секунд). Сейчас заглушка.
     std::size_t removeStale(std::chrono::seconds maxAge = std::chrono::seconds(10));
 
-private:
+  private:
     mutable std::mutex mutex_;
     std::unordered_map<std::string, Peer> peers_;
 };

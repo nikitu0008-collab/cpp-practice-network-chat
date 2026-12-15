@@ -2,13 +2,11 @@
 #include "../include/PeerManager.hpp"
 #include "../include/TcpClient.hpp"
 #include "../include/TcpServer.hpp"
-#include "../include/UdpSocket.hpp"``
-#include <cstdio>
+#include "../include/UdpSocket.hpp"
 
 #include <atomic>
 #include <chrono>
 #include <csignal>
-#include <cstdint>
 #include <cstdlib>
 #include <iostream>
 #include <mutex>
@@ -22,12 +20,10 @@
 #include <unistd.h>
 #endif
 
-using u16 = uint16_t;
-
 std::atomic<bool> gRunning{true};
 
 // Мьютекс консольного вывода (ТЗ: потокобезопасность).
-const std::mutex gConsoleMutex;
+std::mutex gConsoleMutex;
 
 static auto signalHandler(int) -> void { gRunning.store(false); }
 
@@ -51,6 +47,8 @@ static auto makeDefaultId() -> std::string {
 }
 
 auto main() -> int {
+    std::signal(SIGINT, signalHandler);
+
     if (!netStartup()) {
         std::println(stderr, "Failed to initialize networking (WSAStartup)");
         return 1;
@@ -80,7 +78,7 @@ auto main() -> int {
     // Основные объекты программы (RAII: деструкторы закрывают сокеты).
     UdpSocket udp;
     TcpServer server;
-    const TcpClient client; // используется для отправки личных сообщений
+    TcpClient client; // используется для отправки личных сообщений
     PeerManager peers;
 
     if (!udp.open()) {

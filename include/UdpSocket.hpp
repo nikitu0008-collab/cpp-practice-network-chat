@@ -2,7 +2,6 @@
 
 #include "Common.hpp"
 
-#include <cstdint>
 #include <string>
 
 class UdpSocket {
@@ -14,11 +13,11 @@ public:
     UdpSocket& operator=(const UdpSocket&) = delete;
 
     bool open();
-    bool bindPort(uint16_t port);
+    bool bindPort(u16 port);
     bool enableBroadcast(bool enabled = true);
-    bool setRecvTimeoutMs(int milliseconds);
-    bool sendTo(const std::string& ip, uint16_t port, const std::string& data) const;
-    int recvFrom(std::string& outData, std::string& senderIp, uint16_t& senderPort) const;
+    bool setRecvTimeoutMs(i32 milliseconds);
+    bool sendTo(const std::string& ip, u16 port, const std::string& data) const;
+    i32 recvFrom(std::string& outData, std::string& senderIp, u16& senderPort) const;
     void close();
     bool isOpen() const;
 

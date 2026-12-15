@@ -1,24 +1,23 @@
-#include "TcpServer.hpp"
+#include "../include/TcpServer.hpp"
 
 #include <chrono>
-#include <cstdint>
 #include <print>
 #include <thread>
 
-using u16 = uint16_t;
-
-TcpServer::~TcpServer() { close(); }
+TcpServer::~TcpServer() {
+    close();
+}
 
 [[nodiscard]]
-auto TcpServer::listen(u16 port, int backlog) -> bool {
+bool TcpServer::listen(u16 port, i32 backlog) {
     (void)port;
     (void)backlog;
     std::println("[TCP] TODO: implement listen() (skeleton)");
     return false;
 }
 
-auto TcpServer::acceptLoop(std::atomic<bool> &running, PeerManager &peers,
-                           const std::string &selfId, const std::string &selfNick) -> void {
+void TcpServer::acceptLoop(std::atomic<bool>& running, PeerManager& peers, const std::string& selfId,
+                           const std::string& selfNick) {
     (void)peers;
     (void)selfId;
     (void)selfNick;
@@ -28,9 +27,11 @@ auto TcpServer::acceptLoop(std::atomic<bool> &running, PeerManager &peers,
     }
 }
 
-auto TcpServer::close() -> void { closeSocket(listenSocket_); }
+void TcpServer::close() {
+    closeSocket(listenSocket_);
+}
 
 [[nodiscard]]
-auto TcpServer::isOpen() const -> bool {
+bool TcpServer::isOpen() const {
     return listenSocket_ != kInvalidSocket;
 }
