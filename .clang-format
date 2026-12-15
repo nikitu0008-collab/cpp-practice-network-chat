@@ -1,0 +1,5 @@
+BasedOnStyle: LLVM   # базовый стиль
+IndentWidth: 4       # отступ 4 пробела
+UseTab: Never        # не использовать табы
+TabWidth: 4          # ширина таба при выравнивании
+ColumnLimit: 100     # максимум символов в строке   
