@@ -16,10 +16,10 @@
 - `main` — консольный интерфейс (`/list`, `/msg`, `/exit`) и запуск потоков: UdpBroadcaster, UdpListener, TcpServer, главный.
 
 ## Сборка (пример, Windows + MinGW g++)
-Нужен C++20 (по ТЗ — стандартная библиотека C++17/20) и линковка с Winsock (`-lws2_32`):
+Нужен C++23 и линковка с Winsock (`-lws2_32`); для `std::println` в MSYS2/MinGW GCC может понадобиться `-lstdc++exp`:
 
 ```bash
-g++ -std=c++20 -Iinclude src/main.cpp src/UdpSocket.cpp src/TcpClient.cpp src/TcpServer.cpp src/PeerManager.cpp -o chat_skeleton -lws2_32
+g++ -std=c++23 -Iinclude src/main.cpp src/UdpSocket.cpp src/TcpClient.cpp src/TcpServer.cpp src/PeerManager.cpp -o chat_skeleton -lws2_32 -lstdc++exp
 ```
 
 ## Примечание

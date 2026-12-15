@@ -1,6 +1,6 @@
 #include "UdpSocket.hpp"
 
-#include <iostream>
+#include <print>
 
 UdpSocket::~UdpSocket() {
     close();
@@ -10,7 +10,7 @@ auto UdpSocket::open() -> bool {
     close();
     socket_ = ::socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
     if (socket_ == kInvalidSocket) {
-        std::cerr << "[UDP] socket() failed\n";
+        std::println(stderr, "[UDP] socket() failed");
         return false;
     }
     return true;
@@ -18,7 +18,7 @@ auto UdpSocket::open() -> bool {
 
 auto UdpSocket::bindPort(uint16_t port) -> bool {
     (void)port;
-    std::cout << "[UDP] TODO: implement bindPort() (skeleton)\n";
+    std::println("[UDP] TODO: implement bindPort() (skeleton)");
     return false;
 }
 

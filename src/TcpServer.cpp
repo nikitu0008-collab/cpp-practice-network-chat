@@ -1,7 +1,7 @@
 #include "TcpServer.hpp"
 
 #include <chrono>
-#include <iostream>
+#include <print>
 #include <thread>
 
 TcpServer::~TcpServer() {
@@ -11,7 +11,7 @@ TcpServer::~TcpServer() {
 auto TcpServer::listen(uint16_t port, int backlog) -> bool {
     (void)port;
     (void)backlog;
-    std::cout << "[TCP] TODO: implement listen() (skeleton)\n";
+    std::println("[TCP] TODO: implement listen() (skeleton)");
     return false;
 }
 

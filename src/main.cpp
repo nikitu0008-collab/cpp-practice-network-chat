@@ -10,6 +10,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <mutex>
+#include <print>
 #include <string>
 #include <thread>
 
@@ -30,9 +31,9 @@ auto signalHandler(int) -> void {
     gRunning.store(false);
 }
 
-auto printLine(const std::string& text) -> void {
+auto printLine(std::string_view text) -> void {
     std::lock_guard<std::mutex> lock(gConsoleMutex);
-    std::cout << text << '\n' << std::flush;
+    std::println("{}", text);
 }
 
 // Формат SenderID по ТЗ: <Курс><Группа><Номер_по_журналу>, например 1205.
@@ -54,29 +55,31 @@ auto main() -> int {
     std::signal(SIGINT, signalHandler);
 
     if (!netStartup()) {
-        std::cerr << "Failed to initialize networking (WSAStartup)\n";
+        std::println(stderr, "Failed to initialize networking (WSAStartup)");
         return 1;
     }
 
     std::string nick;
     std::string selfId;
 
-    std::cout << "Nickname: " << std::flush;
+    std::print("Nickname: ");
+    std::cout.flush();
     std::getline(std::cin, nick);
     nick = trim(nick);
     if (nick.empty()) {
         nick = "User";
     }
 
-    std::cout << "Sender ID (enter to auto-generate): " << std::flush;
+    std::print("Sender ID (enter to auto-generate): ");
+    std::cout.flush();
     std::getline(std::cin, selfId);
     selfId = trim(selfId);
     if (selfId.empty()) {
         selfId = makeDefaultId();
     }
 
-    std::cout << "Starting (skeleton) as " << nick << " (" << selfId << ") on port " << kChatPort << "\n";
-    std::cout << "Commands: /list, /msg <SENDER_ID> <text>, /exit\n";
+    std::println("Starting (skeleton) as {} ({}) on port {}", nick, selfId, kChatPort);
+    std::println("Commands: /list, /msg <SENDER_ID> <text>, /exit");
 
     // Основные объекты программы (RAII: деструкторы закрывают сокеты).
     UdpSocket udp;
@@ -87,11 +90,11 @@ auto main() -> int {
     if (!udp.open()) {
         std::cerr << "[UDP] open() failed\n";
     } else if (!udp.bindPort(kChatPort)) {
-        std::cout << "[UDP] bindPort() is not implemented yet (TODO)\n";
+        std::println("[UDP] bindPort() is not implemented yet (TODO)");
     }
 
     if (!server.listen(kChatPort)) {
-        std::cout << "[TCP] listen() is not implemented yet (TODO)\n";
+        std::println("[TCP] listen() is not implemented yet (TODO)");
     }
 
     // Поток 1: UdpBroadcaster — раз в 3 секунды шлёт HELLO на 255.255.255.255:49500.
@@ -124,11 +127,13 @@ auto main() -> int {
 
     // Поток 4 (главный): консольные команды.
     std::string line;
-    std::cout << "> " << std::flush;
+    std::print("> ");
+    std::cout.flush();
     while (gRunning.load() && std::getline(std::cin, line)) {
         line = trim(line);
         if (line.empty()) {
-            std::cout << "> " << std::flush;
+            std::print("> ");
+            std::cout.flush();
             continue;
         }
         if (line == "/exit") {
@@ -144,17 +149,20 @@ auto main() -> int {
                     printLine(" - " + p.nick + " | id=" + p.id + " | " + p.ip + ":" + std::to_string(p.port));
                 }
             }
-            std::cout << "> " << std::flush;
+            std::print("> ");
+            std::cout.flush();
             continue;
         }
         if (line.rfind("/msg ", 0) == 0) {
             // TODO: разобрать <SENDER_ID> <текст>, найти пира и отправить MSG по TCP.
             printLine("(send message not implemented in skeleton)");
-            std::cout << "> " << std::flush;
+            std::print("> ");
+            std::cout.flush();
             continue;
         }
         printLine("Unknown command. Use /list, /msg <SENDER_ID> <text>, /exit");
-        std::cout << "> " << std::flush;
+        std::print("> ");
+        std::cout.flush();
     }
 
     gRunning.store(false);
