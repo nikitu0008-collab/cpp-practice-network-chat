@@ -18,6 +18,13 @@ auto TcpServer::listen(u16 port, i32 backlog) -> bool {
         return false;
     }
 
+    int reuse = 1;
+#ifdef _WIN32
+    setsockopt(listenSocket_, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char*>(&reuse), sizeof(reuse));
+#else
+    setsockopt(listenSocket_, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse));
+#endif
+
     sockaddr_in serverInfo;
 #ifdef _WIN32
     SecureZeroMemory(&serverInfo, sizeof(serverInfo));
@@ -36,6 +43,13 @@ auto TcpServer::listen(u16 port, i32 backlog) -> bool {
 
     if (::listen(listenSocket_, backlog) != 0) {
         std::println(stderr, "[TCP] listen() failed on port {}", port);
+        close();
+        return false;
+    }
+
+    const bool timeoutSet = setSocketRecvTimeout(listenSocket_, 1000);
+    if (!timeoutSet) {
+        std::println(stderr, "[TCP] failed to set listen timeout");
         close();
         return false;
     }
@@ -65,6 +79,11 @@ auto TcpServer::acceptLoop(std::atomic<bool>& running, PeerManager& peers, const
         if (clientSock == kInvalidSocket) {
             std::this_thread::sleep_for(std::chrono::milliseconds(50));
             continue;
+        }
+
+        const bool clientTimeoutSet = setSocketRecvTimeout(clientSock, 2000);
+        if (!clientTimeoutSet) {
+            std::println(stderr, "[TCP] failed to set client timeout");
         }
 
         char ipBuffer[INET_ADDRSTRLEN] = {0};
@@ -151,8 +170,11 @@ auto TcpServer::handleClient(SocketHandle clientSock, const std::string& clientI
         peers.addOrUpdate(peer);
 
         std::println("[MSG] {} ({}): {}", msg.nick, msg.senderId, msg.payload);
-        const std::string ack = makeMessage("ACK", selfId, selfNick, "ok");
-        sendAll(clientSock, ack);
+        const std::string ack = makeMessage("ACK", selfId, selfNick, "");
+        const bool ok = sendAll(clientSock, ack);
+        if (!ok) {
+            std::println(stderr, "[TCP] failed to send ACK to {}", clientIp);
+        }
         return;
     }
 
