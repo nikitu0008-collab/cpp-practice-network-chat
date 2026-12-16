@@ -6,8 +6,6 @@
 #include <atomic>
 #include <string>
 
-// TCP-сервер: слушает 49500/TCP, принимает входящие соединения,
-// читает строку до '\n', выводит сообщение и отвечает ACK.
 class TcpServer {
 public:
     TcpServer() = default;

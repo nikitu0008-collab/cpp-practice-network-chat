@@ -8,14 +8,14 @@ TcpClient::~TcpClient() {
 
 [[nodiscard]]
 auto TcpClient::connectTo(const std::string& ip, u16 port) -> bool {
-    std::println("[TCP] TODO: implement connectTo() to {}:{} (skeleton)", ip, port);
+    std::println("[TCP] connectTo() not implemented: {}:{}", ip, port);
     close();
     return false;
 }
 
 [[nodiscard]]
 auto TcpClient::sendAll(const std::string& data) const -> bool {
-    std::println("[TCP] TODO: implement sendAll() ({} bytes, skeleton)", data.size());
+    std::println("[TCP] sendAll() not implemented, bytes={}", data.size());
     return false;
 }
 
@@ -42,6 +42,6 @@ auto TcpClient::isOpen() const -> bool {
 
 [[nodiscard]]
 auto TcpClient::sendLine(const std::string& ip, u16 port, const std::string& line) -> bool {
-    std::println("[TCP] TODO: implement sendLine() to {}:{} ({} bytes, skeleton)", ip, port, line.size());
+    std::println("[TCP] sendLine() not implemented: {}:{}, bytes={}", ip, port, line.size());
     return false;
 }

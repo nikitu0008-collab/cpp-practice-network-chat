@@ -21,29 +21,28 @@
 #endif
 
 std::atomic<bool> gRunning{true};
-
-// Мьютекс консольного вывода (чтобы потоки не перемешивали строки).
 std::mutex gConsoleMutex;
 
 static auto signalHandler(int) -> void { gRunning.store(false); }
 
 static auto printLine(std::string_view text) noexcept -> void {
-    std::lock_guard<std::mutex> lock(gConsoleMutex);
+    gConsoleMutex.lock();
     std::println("{}", text);
+    gConsoleMutex.unlock();
 }
 
-// Генерация SenderID по схеме: <имя><Группа><номер_в_группе>, например 1205.
-// Здесь — простая версия для локальной отладки: pid + время (мс).
 [[nodiscard]]
 static auto makeDefaultId() -> std::string {
-    const auto now = std::chrono::system_clock::now().time_since_epoch();
-    const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(now).count();
+    const std::chrono::system_clock::time_point now = std::chrono::system_clock::now();
+    const std::chrono::milliseconds ms =
+        std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch());
+    const long long msValue = ms.count();
 #ifdef _WIN32
     const unsigned long pid = static_cast<unsigned long>(::GetCurrentProcessId());
 #else
     const unsigned long pid = static_cast<unsigned long>(::getpid());
 #endif
-    return "1205_" + std::to_string(pid) + "_" + std::to_string(ms % 10000);
+    return "1205_" + std::to_string(pid) + "_" + std::to_string(msValue % 10000);
 }
 
 auto main() -> int {
@@ -76,32 +75,27 @@ auto main() -> int {
     std::println("Starting (skeleton) as {} ({}) on port {}", nick, selfId, kChatPort);
     std::println("Commands: /list, /msg <SENDER_ID> <text>, /exit");
 
-    // Владеющие объекты ресурсов (RAII: деструкторы закроют сокеты).
     UdpSocket udp;
     TcpServer server;
-    TcpClient client; // Используется для отправки личных сообщений
+    TcpClient client;
     PeerManager peers;
 
     if (!udp.open()) {
         std::cerr << "[UDP] open() failed\n";
     } else if (!udp.bindPort(kChatPort)) {
-        std::println("[UDP] bindPort() is not implemented yet (TODO)");
+        std::println("[UDP] bindPort() is not implemented yet");
     }
 
     if (!server.listen(kChatPort)) {
-        std::println("[TCP] listen() is not implemented yet (TODO)");
+        std::println("[TCP] listen() is not implemented yet");
     }
 
-    // Поток 1: UdpBroadcaster — раз в 3 секунды шлёт HELLO на 255.255.255.255:49500.
     std::thread broadcaster([&]() -> void {
         while (gRunning.load()) {
-            // TODO: udp.sendTo("255.255.255.255", kChatPort, makeMessage("HELLO", selfId, nick, ""));
             std::this_thread::sleep_for(std::chrono::milliseconds(3000));
         }
-        // TODO: при выходе отправить BYE.
     });
 
-    // Поток 2: UdpListener — принимает HELLO/BYE, обновляет таблицу пиров.
     std::thread listener([&]() -> void {
         while (gRunning.load()) {
             std::string data;
@@ -112,16 +106,12 @@ auto main() -> int {
                 std::this_thread::sleep_for(std::chrono::milliseconds(100));
                 continue;
             }
-            // TODO: parseMessage(), отбросить пакеты от selfId,
-            // обновить peers (HELLO) или удалить пира (BYE).
-            std::println("[UDP] recv {} bytes from {}:{} (parse TODO)", n, senderIp, senderPort);
+            std::println("[UDP] recv {} bytes from {}:{}", n, senderIp, senderPort);
         }
     });
 
-    // Поток 3: TcpServer — accept(), чтение строки до \n, вывод, ACK.
     std::thread tcpThread([&]() -> void { server.acceptLoop(gRunning, peers, selfId, nick); });
 
-    // Поток 4 (главный): консольные команды.
     std::string line;
     std::print("> ");
     std::cout.flush();
@@ -141,7 +131,8 @@ auto main() -> int {
                 printLine("No peers discovered yet");
             } else {
                 printLine("Known peers:");
-                for (const Peer& p : list) {
+                for (std::size_t i = 0; i < list.size(); ++i) {
+                    const Peer& p = list.at(i);
                     printLine(" - " + p.nick + " | id=" + p.id + " | " + p.ip + ":" +
                               std::to_string(p.port));
                 }
@@ -151,9 +142,7 @@ auto main() -> int {
             continue;
         }
         if (line.rfind("/msg ", 0) == 0) {
-            // TODO: разобрать <SENDER_ID> <текст>, найти пира и отправить MSG по TCP.
-            // Пример будущего вызова: TcpClient::sendLine(peer.ip, peer.port, makeMessage(...));
-            std::println("[TCP] client ready={}, send not implemented in skeleton", client.isOpen());
+            std::println("[TCP] client ready={}, send not implemented", client.isOpen());
             std::print("> ");
             std::cout.flush();
             continue;
@@ -178,6 +167,6 @@ auto main() -> int {
     }
 
     netCleanup();
-    printLine("Bye (skeleton).");
+    printLine("Bye.");
     return EXIT_SUCCESS;
 }

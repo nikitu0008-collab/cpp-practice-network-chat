@@ -19,25 +19,25 @@ auto UdpSocket::open() -> bool {
 
 [[nodiscard]]
 auto UdpSocket::bindPort(u16 port) -> bool {
-    std::println("[UDP] TODO: implement bindPort() on port {} (skeleton)", port);
+    std::println("[UDP] bindPort() not implemented: port={}", port);
     return false;
 }
 
 [[nodiscard]]
 auto UdpSocket::enableBroadcast(bool enabled) -> bool {
-    std::println("[UDP] TODO: implement enableBroadcast({}) (skeleton)", enabled);
+    std::println("[UDP] enableBroadcast() not implemented: enabled={}", enabled);
     return false;
 }
 
 [[nodiscard]]
 auto UdpSocket::setRecvTimeoutMs(i32 milliseconds) -> bool {
-    std::println("[UDP] TODO: implement setRecvTimeoutMs({}) (skeleton)", milliseconds);
+    std::println("[UDP] setRecvTimeoutMs() not implemented: ms={}", milliseconds);
     return false;
 }
 
 [[nodiscard]]
 auto UdpSocket::sendTo(const std::string& ip, u16 port, const std::string& data) const -> bool {
-    std::println("[UDP] TODO: implement sendTo() to {}:{} ({} bytes, skeleton)", ip, port, data.size());
+    std::println("[UDP] sendTo() not implemented: {}:{}, bytes={}", ip, port, data.size());
     return false;
 }
 

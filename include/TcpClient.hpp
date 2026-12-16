@@ -19,7 +19,6 @@ public:
     auto close() -> void;
     auto isOpen() const -> bool;
 
-    // Convenience: one-shot connect + send + close.
     static auto sendLine(const std::string& ip, u16 port, const std::string& line) -> bool;
 
 private:
