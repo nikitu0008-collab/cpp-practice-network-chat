@@ -38,18 +38,13 @@ inline constexpr u16 kChatPort = 49500;
 inline constexpr const char* kProto = "ITTOP|1";
 
 struct Peer {
-    std::string id;
-    std::string nick;
-    std::string ip;
+    std::string id, nick, ip;
     u16 port = kChatPort;
     std::chrono::steady_clock::time_point lastSeen = std::chrono::steady_clock::now();
 };
 
 struct ChatMessage {
-    std::string type;
-    std::string senderId;
-    std::string nick;
-    std::string payload;
+    std::string type, senderId, nick, payload;
 };
 
 inline auto closeSocket(SocketHandle& s) -> void {

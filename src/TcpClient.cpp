@@ -1,5 +1,6 @@
 ﻿#include "../include/TcpClient.hpp"
 
+#include <cstring>
 #include <print>
 
 TcpClient::~TcpClient() {
@@ -8,27 +9,92 @@ TcpClient::~TcpClient() {
 
 [[nodiscard]]
 auto TcpClient::connectTo(const std::string& ip, u16 port) -> bool {
-    std::println("[TCP] connectTo() not implemented: {}:{}", ip, port);
     close();
-    return false;
+    socket_ = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    if (socket_ == kInvalidSocket) {
+        std::println(stderr, "[TCP] socket() failed");
+        return false;
+    }
+
+    sockaddr_in serverInfo;
+#ifdef _WIN32
+    SecureZeroMemory(&serverInfo, sizeof(serverInfo));
+#else
+    std::memset(&serverInfo, 0, sizeof(serverInfo));
+#endif
+    serverInfo.sin_family = AF_INET;
+    serverInfo.sin_port = htons(port);
+
+    if (inet_pton(AF_INET, ip.c_str(), &serverInfo.sin_addr) != 1) {
+        std::println(stderr, "[TCP] invalid address: {}", ip);
+        close();
+        return false;
+    }
+
+    if (::connect(socket_, reinterpret_cast<sockaddr*>(&serverInfo), static_cast<int>(sizeof(serverInfo))) != 0) {
+        std::println(stderr, "[TCP] connect() failed: {}:{}", ip, port);
+        close();
+        return false;
+    }
+
+    return true;
 }
 
 [[nodiscard]]
 auto TcpClient::sendAll(const std::string& data) const -> bool {
-    std::println("[TCP] sendAll() not implemented, bytes={}", data.size());
-    return false;
+    if (socket_ == kInvalidSocket) {
+        return false;
+    }
+
+    std::size_t totalSent = 0;
+    while (totalSent < data.size()) {
+        const int sentBytes = ::send(socket_, data.data() + totalSent,
+                                     static_cast<int>(data.size() - totalSent), 0);
+        if (sentBytes <= 0) {
+            return false;
+        }
+        totalSent += static_cast<std::size_t>(sentBytes);
+    }
+
+    return true;
 }
 
 [[nodiscard]]
 auto TcpClient::recvSome(std::string& out) const -> i32 {
     out.clear();
-    return -1;
+    if (socket_ == kInvalidSocket) {
+        return -1;
+    }
+
+    char buffer[1024];
+    const int received = ::recv(socket_, buffer, static_cast<int>(sizeof(buffer)), 0);
+    if (received > 0) {
+        out.assign(buffer, static_cast<std::size_t>(received));
+    }
+    return received;
 }
 
 [[nodiscard]]
 auto TcpClient::recvLine(std::string& line) const -> bool {
     line.clear();
-    return false;
+    if (socket_ == kInvalidSocket) {
+        return false;
+    }
+
+    char ch = '\0';
+    while (true) {
+        const int received = ::recv(socket_, &ch, 1, 0);
+        if (received <= 0) {
+            return false;
+        }
+        line.push_back(ch);
+        if (ch == '\n') {
+            return true;
+        }
+        if (line.size() > 4096) {
+            return false;
+        }
+    }
 }
 
 auto TcpClient::close() -> void {
@@ -42,6 +108,12 @@ auto TcpClient::isOpen() const -> bool {
 
 [[nodiscard]]
 auto TcpClient::sendLine(const std::string& ip, u16 port, const std::string& line) -> bool {
-    std::println("[TCP] sendLine() not implemented: {}:{}, bytes={}", ip, port, line.size());
-    return false;
+    TcpClient client;
+    if (!client.connectTo(ip, port)) {
+        return false;
+    }
+
+    const bool ok = client.sendAll(line);
+    client.close();
+    return ok;
 }

@@ -53,8 +53,7 @@ auto main() -> int {
         return 1;
     }
 
-    std::string nick;
-    std::string selfId;
+    std::string nick, selfId;
 
     std::print("Nickname: ");
     std::cout.flush();
@@ -98,8 +97,7 @@ auto main() -> int {
 
     std::thread listener([&]() -> void {
         while (gRunning.load()) {
-            std::string data;
-            std::string senderIp;
+            std::string data, senderIp;
             u16 senderPort = 0;
             const i32 n = udp.recvFrom(data, senderIp, senderPort);
             if (n <= 0) {
