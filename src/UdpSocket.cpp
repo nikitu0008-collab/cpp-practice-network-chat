@@ -1,4 +1,4 @@
-#include "../include/UdpSocket.hpp"
+﻿#include "../include/UdpSocket.hpp"
 
 #include <print>
 
@@ -7,7 +7,7 @@ UdpSocket::~UdpSocket() {
 }
 
 [[nodiscard]]
-bool UdpSocket::open() {
+auto UdpSocket::open() -> bool {
     close();
     socket_ = ::socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
     if (socket_ == kInvalidSocket) {
@@ -18,45 +18,42 @@ bool UdpSocket::open() {
 }
 
 [[nodiscard]]
-bool UdpSocket::bindPort(u16 port) {
-    (void)port;
-    std::println("[UDP] TODO: implement bindPort() (skeleton)");
+auto UdpSocket::bindPort(u16 port) -> bool {
+    std::println("[UDP] TODO: implement bindPort() on port {} (skeleton)", port);
     return false;
 }
 
 [[nodiscard]]
-bool UdpSocket::enableBroadcast(bool enabled) {
-    (void)enabled;
+auto UdpSocket::enableBroadcast(bool enabled) -> bool {
+    std::println("[UDP] TODO: implement enableBroadcast({}) (skeleton)", enabled);
     return false;
 }
 
 [[nodiscard]]
-bool UdpSocket::setRecvTimeoutMs(i32 milliseconds) {
-    (void)milliseconds;
+auto UdpSocket::setRecvTimeoutMs(i32 milliseconds) -> bool {
+    std::println("[UDP] TODO: implement setRecvTimeoutMs({}) (skeleton)", milliseconds);
     return false;
 }
 
 [[nodiscard]]
-bool UdpSocket::sendTo(const std::string& ip, u16 port, const std::string& data) const {
-    (void)ip;
-    (void)port;
-    (void)data;
+auto UdpSocket::sendTo(const std::string& ip, u16 port, const std::string& data) const -> bool {
+    std::println("[UDP] TODO: implement sendTo() to {}:{} ({} bytes, skeleton)", ip, port, data.size());
     return false;
 }
 
 [[nodiscard]]
-i32 UdpSocket::recvFrom(std::string& outData, std::string& senderIp, u16& senderPort) const {
+auto UdpSocket::recvFrom(std::string& outData, std::string& senderIp, u16& senderPort) const -> i32 {
     outData.clear();
     senderIp.clear();
     senderPort = 0;
     return -1;
 }
 
-void UdpSocket::close() {
+auto UdpSocket::close() -> void {
     closeSocket(socket_);
 }
 
 [[nodiscard]]
-bool UdpSocket::isOpen() const {
+auto UdpSocket::isOpen() const -> bool {
     return socket_ != kInvalidSocket;
 }

@@ -1,13 +1,12 @@
-#pragma once
+﻿#pragma once
 
 #include <chrono>
 #include <cstdint>
-#include <optional>
 #include <sstream>
 #include <string>
 #include <vector>
 
-// Псевдонимы целочисленных типов фиксированной ширины.
+// Простые алиасы типов: чтобы видеть размеры.
 using u8 = std::uint8_t;
 using u16 = std::uint16_t;
 using u32 = std::uint32_t;
@@ -54,7 +53,7 @@ struct ChatMessage {
     std::string payload;
 };
 
-inline void closeSocket(SocketHandle& s) {
+inline auto closeSocket(SocketHandle& s) -> void {
     if (s == kInvalidSocket) return;
 #ifdef _WIN32
     ::closesocket(s);
@@ -64,7 +63,7 @@ inline void closeSocket(SocketHandle& s) {
     s = kInvalidSocket;
 }
 
-inline bool netStartup() {
+inline auto netStartup() -> bool {
 #ifdef _WIN32
     WSADATA wsa{};
     return WSAStartup(MAKEWORD(2, 2), &wsa) == 0;
@@ -73,23 +72,23 @@ inline bool netStartup() {
 #endif
 }
 
-inline void netCleanup() {
+inline auto netCleanup() -> void {
 #ifdef _WIN32
     WSACleanup();
 #endif
 }
 
-inline std::string makeMessage(const std::string& type,
-                               const std::string& senderId,
-                               const std::string& nick,
-                               const std::string& payload) {
+inline auto makeMessage(const std::string& type,
+                        const std::string& senderId,
+                        const std::string& nick,
+                        const std::string& payload) -> std::string {
     // ITTOP|1|<TYPE>|<SENDER_ID>|<NICKNAME>|<PAYLOAD>
     std::string msg = std::string(kProto) + "|" + type + "|" + senderId + "|" + nick + "|" + payload;
     if (msg.empty() || msg.back() != '\n') msg.push_back('\n');
     return msg;
 }
 
-inline bool parseMessage(const std::string& line, ChatMessage& out) {
+inline auto parseMessage(const std::string& line, ChatMessage& out) -> bool {
     std::string s = line;
     if (!s.empty() && s.back() == '\r') s.pop_back();
     if (!s.empty() && s.back() == '\n') s.pop_back();
@@ -98,7 +97,7 @@ inline bool parseMessage(const std::string& line, ChatMessage& out) {
     std::vector<std::string> parts;
     size_t start = 0;
     for (int i = 0; i < 5; ++i) {
-        size_t pos = s.find('|', start);
+        const size_t pos = s.find('|', start);
         if (pos == std::string::npos) return false;
         parts.push_back(s.substr(start, pos - start));
         start = pos + 1;
@@ -115,9 +114,9 @@ inline bool parseMessage(const std::string& line, ChatMessage& out) {
     return true;
 }
 
-inline std::string trim(const std::string& s) {
-    size_t a = s.find_first_not_of(" \t\r\n");
+inline auto trim(const std::string& s) -> std::string {
+    const size_t a = s.find_first_not_of(" \t\r\n");
     if (a == std::string::npos) return {};
-    size_t b = s.find_last_not_of(" \t\r\n");
+    const size_t b = s.find_last_not_of(" \t\r\n");
     return s.substr(a, b - a + 1);
 }

@@ -1,4 +1,4 @@
-#include "../include/TcpServer.hpp"
+﻿#include "../include/TcpServer.hpp"
 
 #include <chrono>
 #include <print>
@@ -9,29 +9,25 @@ TcpServer::~TcpServer() {
 }
 
 [[nodiscard]]
-bool TcpServer::listen(u16 port, i32 backlog) {
-    (void)port;
-    (void)backlog;
-    std::println("[TCP] TODO: implement listen() (skeleton)");
+auto TcpServer::listen(u16 port, i32 backlog) -> bool {
+    std::println("[TCP] TODO: implement listen() on port {} (backlog {}, skeleton)", port, backlog);
     return false;
 }
 
-void TcpServer::acceptLoop(std::atomic<bool>& running, PeerManager& peers, const std::string& selfId,
-                           const std::string& selfNick) {
-    (void)peers;
-    (void)selfId;
-    (void)selfNick;
+auto TcpServer::acceptLoop(std::atomic<bool>& running, PeerManager& peers, const std::string& selfId,
+                           const std::string& selfNick) -> void {
+    std::println("[TCP] acceptLoop() stub: selfId={}, selfNick={}, known peers={}", selfId, selfNick, peers.size());
     while (running.load()) {
         // TODO: accept(), recvLine(), parseMessage(), вывод, ACK, close.
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
 }
 
-void TcpServer::close() {
+auto TcpServer::close() -> void {
     closeSocket(listenSocket_);
 }
 
 [[nodiscard]]
-bool TcpServer::isOpen() const {
+auto TcpServer::isOpen() const -> bool {
     return listenSocket_ != kInvalidSocket;
 }

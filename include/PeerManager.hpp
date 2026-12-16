@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Common.hpp"
 
@@ -10,35 +10,34 @@
 #include <unordered_map>
 #include <vector>
 
-// Потокобезопасный менеджер активных пиров.
-// По ТЗ: таблица {SenderID -> {Nickname, IP, LastSeen}}, доступ к ней
-// защищён std::mutex, "мёртвые" пиры (нет пакетов > 10 с) удаляются.
+// Потокобезопасная таблица пиров.
+// Модель: таблица {SenderID -> {Nickname, IP, LastSeen}}, доступ под std::mutex,
+// "устаревшие" пиры (не видели > 10 с) удаляются.
 class PeerManager {
-  public:
+public:
     PeerManager() = default;
 
-    PeerManager(const PeerManager &) = delete;
-    PeerManager &operator=(const PeerManager &) = delete;
+    PeerManager(const PeerManager&) = delete;
+    auto operator=(const PeerManager&) -> PeerManager& = delete;
 
-    // Добавить нового пира или обновить данные существующего.
-    void addOrUpdate(const Peer &peer);
+    // Добавить нового пира или обновить существующего.
+    auto addOrUpdate(const Peer& peer) -> void;
 
-    // Удалить пира по SenderID (например, по UDP-пакету BYE).
-    bool remove(const std::string &id);
+    // Удалить пира по SenderID (например, по UDP-событию BYE).
+    auto remove(const std::string& id) -> bool;
 
-    // Найти пира по SenderID (копия, чтобы не держать мьютекс).
-    std::optional<Peer> find(const std::string &id) const;
+    // Найти пира по SenderID (нужно, чтобы по SEND_ID отправить сообщение).
+    auto find(const std::string& id) const -> std::optional<Peer>;
 
     // Снимок таблицы для вывода в консоль (/list).
-    std::vector<Peer> snapshot() const;
+    auto snapshot() const -> std::vector<Peer>;
 
-    std::size_t size() const;
+    auto size() const -> std::size_t;
 
-    // TODO: реализовать удаление пиров, от которых не было пакетов
-    // дольше maxAge (по ТЗ — 10 секунд). Сейчас заглушка.
-    std::size_t removeStale(std::chrono::seconds maxAge = std::chrono::seconds(10));
+    // TODO: периодически удалять пиров, от которых не было heartbeat дольше maxAge.
+    auto removeStale(std::chrono::seconds maxAge = std::chrono::seconds(10)) -> std::size_t;
 
-  private:
+private:
     mutable std::mutex mutex_;
     std::unordered_map<std::string, Peer> peers_;
 };

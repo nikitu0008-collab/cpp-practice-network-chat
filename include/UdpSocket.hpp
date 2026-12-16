@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Common.hpp"
 
@@ -10,16 +10,16 @@ public:
     ~UdpSocket();
 
     UdpSocket(const UdpSocket&) = delete;
-    UdpSocket& operator=(const UdpSocket&) = delete;
+    auto operator=(const UdpSocket&) -> UdpSocket& = delete;
 
-    bool open();
-    bool bindPort(u16 port);
-    bool enableBroadcast(bool enabled = true);
-    bool setRecvTimeoutMs(i32 milliseconds);
-    bool sendTo(const std::string& ip, u16 port, const std::string& data) const;
-    i32 recvFrom(std::string& outData, std::string& senderIp, u16& senderPort) const;
-    void close();
-    bool isOpen() const;
+    auto open() -> bool;
+    auto bindPort(u16 port) -> bool;
+    auto enableBroadcast(bool enabled = true) -> bool;
+    auto setRecvTimeoutMs(i32 milliseconds) -> bool;
+    auto sendTo(const std::string& ip, u16 port, const std::string& data) const -> bool;
+    auto recvFrom(std::string& outData, std::string& senderIp, u16& senderPort) const -> i32;
+    auto close() -> void;
+    auto isOpen() const -> bool;
 
 private:
     SocketHandle socket_ = kInvalidSocket;

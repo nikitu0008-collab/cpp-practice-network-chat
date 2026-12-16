@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Common.hpp"
 
@@ -10,17 +10,17 @@ public:
     ~TcpClient();
 
     TcpClient(const TcpClient&) = delete;
-    TcpClient& operator=(const TcpClient&) = delete;
+    auto operator=(const TcpClient&) -> TcpClient& = delete;
 
-    bool connectTo(const std::string& ip, u16 port);
-    bool sendAll(const std::string& data) const;
-    i32 recvSome(std::string& out) const;
-    bool recvLine(std::string& line) const;
-    void close();
-    bool isOpen() const;
+    auto connectTo(const std::string& ip, u16 port) -> bool;
+    auto sendAll(const std::string& data) const -> bool;
+    auto recvSome(std::string& out) const -> i32;
+    auto recvLine(std::string& line) const -> bool;
+    auto close() -> void;
+    auto isOpen() const -> bool;
 
     // Convenience: one-shot connect + send + close.
-    static bool sendLine(const std::string& ip, u16 port, const std::string& line);
+    static auto sendLine(const std::string& ip, u16 port, const std::string& line) -> bool;
 
 private:
     SocketHandle socket_ = kInvalidSocket;
