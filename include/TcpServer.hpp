@@ -11,7 +11,7 @@ public:
     TcpServer() = default;
     ~TcpServer();
 
-    auto listen(u16 port, i32 backlog = 16) -> bool;
+    auto listen(u16 port, i32 backlog = SOMAXCONN) -> bool;
     auto acceptLoop(std::atomic<bool>& running, PeerManager& peers, const std::string& selfId,
                     const std::string& selfNick) -> void;
     auto close() -> void;
