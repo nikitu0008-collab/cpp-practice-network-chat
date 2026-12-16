@@ -38,7 +38,7 @@ auto PeerManager::snapshot() const -> std::vector<Peer> {
     std::lock_guard<std::mutex> lock(mutex_);
     std::vector<Peer> result;
     result.reserve(peers_.size());
-    for (std::unordered_map<std::string, Peer>::const_iterator it = peers_.begin(); it != peers_.end(); ++it) {
+    for (std::unordered_map<std::string, Peer>::const_iterator it = peers_.begin(); it != peers_.end(); it++) {
         result.push_back(it->second);
     }
     return result;
@@ -58,9 +58,9 @@ auto PeerManager::removeStale(std::chrono::seconds maxAge) -> std::size_t {
     for (std::unordered_map<std::string, Peer>::iterator it = peers_.begin(); it != peers_.end();) {
         if (now - it->second.lastSeen > maxAge) {
             it = peers_.erase(it);
-            ++removed;
+            removed++;
         } else {
-            ++it;
+            it++;
         }
     }
     return removed;

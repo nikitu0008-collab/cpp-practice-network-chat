@@ -66,10 +66,10 @@ auto TcpClient::recvSome(std::string& out) const -> i32 {
         return -1;
     }
 
-    char buffer[1024];
-    const int received = ::recv(socket_, buffer, static_cast<int>(sizeof(buffer)), 0);
+    std::string buffer(1024, '\0');
+    const int received = ::recv(socket_, buffer.data(), static_cast<int>(buffer.size()), 0);
     if (received > 0) {
-        out.assign(buffer, static_cast<std::size_t>(received));
+        out.assign(buffer.data(), static_cast<std::size_t>(received));
     }
     return received;
 }
@@ -81,14 +81,14 @@ auto TcpClient::recvLine(std::string& line) const -> bool {
         return false;
     }
 
-    char ch = '\0';
+    std::string ch(1, '\0');
     while (true) {
-        const int received = ::recv(socket_, &ch, 1, 0);
+        const int received = ::recv(socket_, ch.data(), 1, 0);
         if (received <= 0) {
             return false;
         }
-        line.push_back(ch);
-        if (ch == '\n') {
+        line.push_back(ch[0]);
+        if (ch[0] == '\n') {
             return true;
         }
         if (line.size() > 4096) {

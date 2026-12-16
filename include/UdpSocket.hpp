@@ -9,9 +9,6 @@ public:
     UdpSocket() = default;
     ~UdpSocket();
 
-    UdpSocket(const UdpSocket&) = delete;
-    auto operator=(const UdpSocket&) -> UdpSocket& = delete;
-
     auto open() -> bool;
     auto bindPort(u16 port) -> bool;
     auto enableBroadcast(bool enabled = true) -> bool;

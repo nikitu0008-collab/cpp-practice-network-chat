@@ -6,6 +6,11 @@
   },
   {
     "directory": "C:/Users/wow/OneDrive/Desktop/cpp-practice-network-chat",
+    "file": "src/Common.cpp",
+    "arguments": ["g++", "-std=c++23", "-Wall", "-Wextra", "-pedantic", "-Iinclude", "-Isrc", "-DWIN32_LEAN_AND_MEAN", "-D_WIN32_WINNT=0x0A00", "-c", "src/Common.cpp"]
+  },
+  {
+    "directory": "C:/Users/wow/OneDrive/Desktop/cpp-practice-network-chat",
     "file": "src/UdpSocket.cpp",
     "arguments": ["g++", "-std=c++23", "-Wall", "-Wextra", "-pedantic", "-Iinclude", "-Isrc", "-DWIN32_LEAN_AND_MEAN", "-D_WIN32_WINNT=0x0A00", "-c", "src/UdpSocket.cpp"]
   },

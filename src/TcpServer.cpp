@@ -86,9 +86,17 @@ auto TcpServer::acceptLoop(std::atomic<bool>& running, PeerManager& peers, const
             std::println(stderr, "[TCP] failed to set client timeout");
         }
 
-        char ipBuffer[INET_ADDRSTRLEN] = {0};
-        const char* ipPtr = inet_ntop(AF_INET, &clientInfo.sin_addr, ipBuffer, sizeof(ipBuffer));
-        std::string clientIp = (ipPtr != nullptr) ? std::string(ipPtr) : std::string("unknown");
+        std::string clientIp(INET_ADDRSTRLEN, '\0');
+        const bool ipConverted =
+            inet_ntop(AF_INET, &clientInfo.sin_addr, clientIp.data(), INET_ADDRSTRLEN) != nullptr;
+        if (!ipConverted) {
+            clientIp = "unknown";
+        } else {
+            const std::size_t end = clientIp.find('\0');
+            if (end != std::string::npos) {
+                clientIp.resize(end);
+            }
+        }
 
         handleClient(clientSock, clientIp, peers, selfId, selfNick);
         closeSocket(clientSock);
@@ -132,14 +140,14 @@ auto TcpServer::recvLine(SocketHandle sock, std::string& line) -> bool {
         return false;
     }
 
-    char ch = '\0';
+    std::string ch(1, '\0');
     while (true) {
-        const int received = ::recv(sock, &ch, 1, 0);
+        const int received = ::recv(sock, ch.data(), 1, 0);
         if (received <= 0) {
             return false;
         }
-        line.push_back(ch);
-        if (ch == '\n') {
+        line.push_back(ch[0]);
+        if (ch[0] == '\n') {
             return true;
         }
         if (line.size() > 4096) {

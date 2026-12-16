@@ -11,9 +11,6 @@ public:
     TcpServer() = default;
     ~TcpServer();
 
-    TcpServer(const TcpServer&) = delete;
-    auto operator=(const TcpServer&) -> TcpServer& = delete;
-
     auto listen(u16 port, i32 backlog = 16) -> bool;
     auto acceptLoop(std::atomic<bool>& running, PeerManager& peers, const std::string& selfId,
                     const std::string& selfNick) -> void;

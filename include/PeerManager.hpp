@@ -14,9 +14,6 @@ class PeerManager {
 public:
     PeerManager() = default;
 
-    PeerManager(const PeerManager&) = delete;
-    auto operator=(const PeerManager&) -> PeerManager& = delete;
-
     auto addOrUpdate(const Peer& peer) -> void;
     auto remove(const std::string& id) -> bool;
     auto find(const std::string& id) const -> std::optional<Peer>;

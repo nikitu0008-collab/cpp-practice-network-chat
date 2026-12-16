@@ -9,9 +9,6 @@ public:
     TcpClient() = default;
     ~TcpClient();
 
-    TcpClient(const TcpClient&) = delete;
-    auto operator=(const TcpClient&) -> TcpClient& = delete;
-
     auto connectTo(const std::string& ip, u16 port) -> bool;
     auto sendAll(const std::string& data) const -> bool;
     auto recvSome(std::string& out) const -> i32;

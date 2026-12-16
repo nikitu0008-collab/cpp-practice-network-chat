@@ -6,7 +6,7 @@
 
 ## Структура
 - `include/` — заголовки (`Common.hpp`, `PeerManager.hpp`, `UdpSocket.hpp`, `TcpClient.hpp`, `TcpServer.hpp`)
-- `src/` — реализация (`main.cpp`, `PeerManager.cpp`, `UdpSocket.cpp`, `TcpClient.cpp`, `TcpServer.cpp`)
+- `src/` — реализация (`main.cpp`, `Common.cpp`, `PeerManager.cpp`, `UdpSocket.cpp`, `TcpClient.cpp`, `TcpServer.cpp`)
 
 ## Архитектура (по ТЗ)
 - `UdpSocket` — RAII-обёртка UDP-сокета (bind/recvfrom/sendto/close).
@@ -19,7 +19,7 @@
 Нужен C++23 и линковка с Winsock (`-lws2_32`); для `std::println` в MSYS2/MinGW GCC может понадобиться `-lstdc++exp`:
 
 ```bash
-g++ -std=c++23 -Iinclude src/main.cpp src/UdpSocket.cpp src/TcpClient.cpp src/TcpServer.cpp src/PeerManager.cpp -o chat_skeleton -lws2_32 -lstdc++exp
+g++ -std=c++23 -Iinclude src/main.cpp src/Common.cpp src/UdpSocket.cpp src/TcpClient.cpp src/TcpServer.cpp src/PeerManager.cpp -o chat_skeleton -lws2_32 -lstdc++exp
 ```
 
 ## Примечание

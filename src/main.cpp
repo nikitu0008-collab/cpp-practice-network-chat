@@ -129,7 +129,7 @@ auto main() -> int {
                 printLine("No peers discovered yet");
             } else {
                 printLine("Known peers:");
-                for (std::size_t i = 0; i < list.size(); ++i) {
+                for (std::size_t i = 0; i < list.size(); i++) {
                     const Peer& p = list.at(i);
                     printLine(" - " + p.nick + " | id=" + p.id + " | " + p.ip + ":" +
                               std::to_string(p.port));
