@@ -76,8 +76,8 @@ auto TcpClient::recvLine(std::string &line) -> bool {
         if (received <= 0) {
             return false;
         }
-        line.push_back(ch[0]);
-        if (ch[0] == '\n') {
+        line.push_back(ch.at(0));
+        if (ch.at(0) == '\n') {
             return true;
         }
         if (line.size() > 4096) {
