@@ -5,7 +5,7 @@
 #include <string>
 
 class UdpSocket {
-public:
+  public:
     UdpSocket() = default;
     ~UdpSocket();
 
@@ -18,13 +18,13 @@ public:
     [[nodiscard]]
     auto setRecvTimeoutMs(i32 milliseconds) -> bool;
     [[nodiscard]]
-    auto sendTo(const std::string& ip, u16 port, const std::string& data) const -> bool;
+    auto sendTo(const std::string &ip, u16 port, const std::string &data) const -> bool;
     [[nodiscard]]
-    auto recvFrom(std::string& outData, std::string& senderIp, u16& senderPort) -> i32;
+    auto recvFrom(std::string &outData, std::string &senderIp, u16 &senderPort) -> i32;
     auto close() -> void;
     [[nodiscard]]
     auto isOpen() const -> bool;
 
-private:
+  private:
     SocketHandle socket_ = kInvalidSocket;
 };

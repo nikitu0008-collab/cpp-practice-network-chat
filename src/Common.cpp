@@ -2,7 +2,7 @@
 
 #include <vector>
 
-auto closeSocket(SocketHandle& s) -> void {
+auto closeSocket(SocketHandle &s) -> void {
     if (s == kInvalidSocket) {
         return;
     }
@@ -29,18 +29,17 @@ auto netCleanup() -> void {
 #endif
 }
 
-auto makeMessage(const std::string& type,
-                 const std::string& senderId,
-                 const std::string& nick,
-                 const std::string& payload) -> std::string {
-    std::string msg = std::string(kProto) + "|" + type + "|" + senderId + "|" + nick + "|" + payload;
+auto makeMessage(const std::string &type, const std::string &senderId, const std::string &nick,
+                 const std::string &payload) -> std::string {
+    std::string msg =
+        std::string(kProto) + "|" + type + "|" + senderId + "|" + nick + "|" + payload;
     if (msg.empty() || msg.back() != '\n') {
         msg.push_back('\n');
     }
     return msg;
 }
 
-auto parseMessage(const std::string& line, ChatMessage& out) -> bool {
+auto parseMessage(const std::string &line, ChatMessage &out) -> bool {
     std::string s = line;
     if (!s.empty() && s.back() == '\r') {
         s.pop_back();
@@ -75,7 +74,7 @@ auto parseMessage(const std::string& line, ChatMessage& out) -> bool {
     return true;
 }
 
-auto trim(const std::string& s) -> std::string {
+auto trim(const std::string &s) -> std::string {
     const std::size_t a = s.find_first_not_of(" \t\r\n");
     if (a == std::string::npos) {
         return {};
