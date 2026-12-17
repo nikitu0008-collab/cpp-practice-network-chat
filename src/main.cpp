@@ -80,7 +80,7 @@ auto main() -> int {
     PeerManager peers;
 
     if (!udp.open()) {
-        std::cerr << "[UDP] open() failed\n";
+        std::println(stderr, "[UDP] open() failed");
     } else if (!udp.bindPort(kChatPort)) {
         std::println("[UDP] bindPort() is not implemented yet");
     }
