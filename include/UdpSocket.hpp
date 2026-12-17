@@ -20,7 +20,7 @@ public:
     [[nodiscard]]
     auto sendTo(const std::string& ip, u16 port, const std::string& data) const -> bool;
     [[nodiscard]]
-    auto recvFrom(std::string& outData, std::string& senderIp, u16& senderPort) const -> i32;
+    auto recvFrom(std::string& outData, std::string& senderIp, u16& senderPort) -> i32;
     auto close() -> void;
     [[nodiscard]]
     auto isOpen() const -> bool;

@@ -36,7 +36,7 @@ auto UdpSocket::sendTo(const std::string& ip, u16 port, const std::string& data)
     return false;
 }
 
-auto UdpSocket::recvFrom(std::string& outData, std::string& senderIp, u16& senderPort) const -> i32 {
+auto UdpSocket::recvFrom(std::string& outData, std::string& senderIp, u16& senderPort) -> i32 {
     outData.clear();
     senderIp.clear();
     senderPort = 0;

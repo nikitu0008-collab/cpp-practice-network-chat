@@ -51,7 +51,7 @@ auto TcpClient::sendAll(const std::string& data) const -> bool {
     return true;
 }
 
-auto TcpClient::recvSome(std::string& out) const -> i32 {
+auto TcpClient::recvSome(std::string& out) -> i32 {
     out.clear();
     if (socket_ == kInvalidSocket) {
         return -1;
@@ -65,7 +65,7 @@ auto TcpClient::recvSome(std::string& out) const -> i32 {
     return received;
 }
 
-auto TcpClient::recvLine(std::string& line) const -> bool {
+auto TcpClient::recvLine(std::string& line) -> bool {
     line.clear();
     if (socket_ == kInvalidSocket) {
         return false;

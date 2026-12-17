@@ -14,9 +14,9 @@ public:
     [[nodiscard]]
     auto sendAll(const std::string& data) const -> bool;
     [[nodiscard]]
-    auto recvSome(std::string& out) const -> i32;
+    auto recvSome(std::string& out) -> i32;
     [[nodiscard]]
-    auto recvLine(std::string& line) const -> bool;
+    auto recvLine(std::string& line) -> bool;
     auto close() -> void;
     [[nodiscard]]
     auto isOpen() const -> bool;
