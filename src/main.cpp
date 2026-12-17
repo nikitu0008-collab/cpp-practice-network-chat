@@ -61,28 +61,7 @@ static auto parsePort(const std::string &text, u16 &out) -> bool {
     }
 }
 
-auto main(int argc, char **argv) -> int {
-    u16 tcpPort = kChatPort;
-    for (int i = 1; i < argc; i++) {
-        const std::string arg = argv[i];
-        if (arg == "--port") {
-            if (i + 1 >= argc || !parsePort(argv[i + 1], tcpPort)) {
-                std::println(stderr, "Usage: {} [--port <1-65535>]", argv[0]);
-                return 1;
-            }
-            i++;
-        } else if (arg.rfind("--port=", 0) == 0) {
-            if (!parsePort(arg.substr(7), tcpPort)) {
-                std::println(stderr, "Usage: {} [--port <1-65535>]", argv[0]);
-                return 1;
-            }
-        } else {
-            std::println(stderr, "Unknown argument: {}", arg);
-            std::println(stderr, "Usage: {} [--port <1-65535>]", argv[0]);
-            return 1;
-        }
-    }
-
+auto main() -> int {
     std::signal(SIGINT, signalHandler);
 
     if (!netStartup()) {
@@ -108,8 +87,7 @@ auto main(int argc, char **argv) -> int {
         selfId = makeDefaultId();
     }
 
-    std::println("Starting as {} ({}) on TCP port {}, UDP discovery port {}", nick, selfId, tcpPort,
-                 kChatPort);
+    std::println("Starting as {} ({}) on port {}", nick, selfId, kChatPort);
     std::println("Commands: /list, /msg <SENDER_ID> <text>, /exit");
 
     UdpSocket udp;
@@ -127,13 +105,13 @@ auto main(int argc, char **argv) -> int {
         std::println(stderr, "[UDP] setRecvTimeoutMs() failed");
     }
 
-    if (!server.listen(tcpPort)) {
-        std::println(stderr, "[TCP] listen() failed on port {}", tcpPort);
+    if (!server.listen(kChatPort)) {
+        std::println(stderr, "[TCP] listen() failed on port {}", kChatPort);
     }
 
     std::thread broadcaster([&]() -> void {
         const std::string broadcastAddress = "255.255.255.255";
-        const std::string announce = makeMessage("HELLO", selfId, nick, std::to_string(tcpPort));
+        const std::string announce = makeMessage("HELLO", selfId, nick, std::to_string(kChatPort));
         constexpr auto kCleanupInterval = std::chrono::seconds(10);
         auto lastCleanup = std::chrono::steady_clock::now();
         bool warned = false;
