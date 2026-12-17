@@ -162,7 +162,6 @@ auto TcpServer::handleClient(SocketHandle clientSock, const std::string& clientI
         peer.id = msg.senderId;
         peer.nick = msg.nick;
         peer.ip = clientIp;
-        peer.port = kChatPort;
         peers.addOrUpdate(peer);
 
         std::println("[MSG] {} ({}): {}", msg.nick, msg.senderId, msg.payload);
