@@ -101,24 +101,25 @@ auto UdpSocket::recvFrom(std::string &outData, std::string &senderIp, u16 &sende
         return -1;
     }
 
-    char buffer[2048];
+    std::string buffer(1024, '\n');
     sockaddr_in sender{};
 #ifdef _WIN32
     int senderSize = static_cast<int>(sizeof(sender));
 #else
     socklen_t senderSize = static_cast<socklen_t>(sizeof(sender));
 #endif
-    const int received = ::recvfrom(socket_, buffer, static_cast<int>(sizeof(buffer)), 0,
+    const int received = ::recvfrom(socket_, buffer.data(), static_cast<int>(buffer.size()), 0,
                                     reinterpret_cast<sockaddr *>(&sender), &senderSize);
     if (received <= 0) {
         return received;
     }
 
-    outData.assign(buffer, static_cast<std::size_t>(received));
+    buffer.resize(static_cast<std::size_t>(received));
+    outData = buffer;
     senderPort = ntohs(sender.sin_port);
-    char ipBuffer[INET_ADDRSTRLEN] = {};
-    if (inet_ntop(AF_INET, &sender.sin_addr, ipBuffer, sizeof(ipBuffer)) != nullptr) {
-        senderIp = ipBuffer;
+    std::string ipBuffer(INET_ADDRSTRLEN, '\0');
+    if (inet_ntop(AF_INET, &sender.sin_addr, ipBuffer.data(), ipBuffer.size()) != nullptr) {
+        senderIp = ipBuffer.c_str();
     }
     return received;
 }
