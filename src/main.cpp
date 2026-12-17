@@ -46,7 +46,43 @@ static auto makeDefaultId() -> std::string {
     return "1205_" + std::to_string(pid) + "_" + std::to_string(msValue);
 }
 
-auto main() -> int {
+[[nodiscard]]
+static auto parsePort(const std::string &text, u16 &out) -> bool {
+    try {
+        std::size_t parsed = 0;
+        const int value = std::stoi(text, &parsed);
+        if (parsed != text.size() || value < 1 || value > 65535) {
+            return false;
+        }
+        out = static_cast<u16>(value);
+        return true;
+    } catch (...) {
+        return false;
+    }
+}
+
+auto main(int argc, char **argv) -> int {
+    u16 tcpPort = kChatPort;
+    for (int i = 1; i < argc; i++) {
+        const std::string arg = argv[i];
+        if (arg == "--port") {
+            if (i + 1 >= argc || !parsePort(argv[i + 1], tcpPort)) {
+                std::println(stderr, "Usage: {} [--port <1-65535>]", argv[0]);
+                return 1;
+            }
+            i++;
+        } else if (arg.rfind("--port=", 0) == 0) {
+            if (!parsePort(arg.substr(7), tcpPort)) {
+                std::println(stderr, "Usage: {} [--port <1-65535>]", argv[0]);
+                return 1;
+            }
+        } else {
+            std::println(stderr, "Unknown argument: {}", arg);
+            std::println(stderr, "Usage: {} [--port <1-65535>]", argv[0]);
+            return 1;
+        }
+    }
+
     std::signal(SIGINT, signalHandler);
 
     if (!netStartup()) {
@@ -72,7 +108,8 @@ auto main() -> int {
         selfId = makeDefaultId();
     }
 
-    std::println("Starting (skeleton) as {} ({}) on port {}", nick, selfId, kChatPort);
+    std::println("Starting as {} ({}) on TCP port {}, UDP discovery port {}", nick, selfId, tcpPort,
+                 kChatPort);
     std::println("Commands: /list, /msg <SENDER_ID> <text>, /exit");
 
     UdpSocket udp;
@@ -86,8 +123,8 @@ auto main() -> int {
         std::println("[UDP] bindPort() is not implemented yet");
     }
 
-    if (!server.listen(kChatPort)) {
-        std::println("[TCP] listen() is not implemented yet");
+    if (!server.listen(tcpPort)) {
+        std::println(stderr, "[TCP] listen() failed on port {}", tcpPort);
     }
 
     std::thread broadcaster([&]() -> void {
