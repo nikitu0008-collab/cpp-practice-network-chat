@@ -119,8 +119,12 @@ auto main(int argc, char **argv) -> int {
 
     if (!udp.open()) {
         std::println(stderr, "[UDP] open() failed");
+    } else if (!udp.enableBroadcast(true)) {
+        std::println(stderr, "[UDP] enableBroadcast() failed");
     } else if (!udp.bindPort(kChatPort)) {
-        std::println("[UDP] bindPort() is not implemented yet");
+        std::println(stderr, "[UDP] bindPort() failed on port {}", kChatPort);
+    } else if (!udp.setRecvTimeoutMs(500)) {
+        std::println(stderr, "[UDP] setRecvTimeoutMs() failed");
     }
 
     if (!server.listen(tcpPort)) {
@@ -128,8 +132,30 @@ auto main(int argc, char **argv) -> int {
     }
 
     std::thread broadcaster([&]() -> void {
+        const std::string broadcastAddress = "255.255.255.255";
+        const std::string announce = makeMessage("HELLO", selfId, nick, std::to_string(tcpPort));
+        constexpr auto kCleanupInterval = std::chrono::seconds(10);
+        auto lastCleanup = std::chrono::steady_clock::now();
+        bool warned = false;
+
         while (gRunning.load()) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(3000));
+            if (!udp.sendTo(broadcastAddress, kChatPort, announce) && !warned) {
+                std::println(stderr, "[UDP] broadcast failed");
+                warned = true;
+            }
+
+            const auto now = std::chrono::steady_clock::now();
+            if (now - lastCleanup >= kCleanupInterval) {
+                const std::size_t removed = peers.removeStale(kCleanupInterval);
+                if (removed > 0) {
+                    std::println("[UDP] removed {} stale peer(s)", removed);
+                }
+                lastCleanup = now;
+            }
+
+            for (int i = 0; i < 30 && gRunning.load(); i++) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            }
         }
     });
 
@@ -139,10 +165,33 @@ auto main(int argc, char **argv) -> int {
             u16 senderPort = 0;
             const i32 n = udp.recvFrom(data, senderIp, senderPort);
             if (n <= 0) {
-                std::this_thread::sleep_for(std::chrono::milliseconds(100));
+                if (!udp.isOpen()) {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+                }
                 continue;
             }
-            std::println("[UDP] recv {} bytes from {}:{}", n, senderIp, senderPort);
+
+            ChatMessage msg;
+            if (!parseMessage(data, msg) || msg.type != "HELLO" || msg.senderId == selfId) {
+                continue;
+            }
+
+            u16 peerPort = kChatPort;
+            if (!parsePort(msg.payload, peerPort)) {
+                peerPort = senderPort != 0 ? senderPort : kChatPort;
+            }
+
+            Peer peer;
+            peer.id = msg.senderId;
+            peer.nick = msg.nick;
+            peer.ip = senderIp;
+            peer.port = peerPort;
+            const bool isNew = !peers.find(msg.senderId).has_value();
+            peers.addOrUpdate(peer);
+            if (isNew) {
+                std::println("[UDP] discovered {} ({}) at {}:{}", peer.nick, peer.id, peer.ip,
+                             peer.port);
+            }
         }
     });
 
