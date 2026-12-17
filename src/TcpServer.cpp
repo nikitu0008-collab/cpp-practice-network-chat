@@ -1,4 +1,4 @@
-﻿#include "../include/TcpServer.hpp"
+#include "../include/TcpServer.hpp"
 
 #include <chrono>
 #include <cstring>
@@ -9,7 +9,6 @@ TcpServer::~TcpServer() {
     close();
 }
 
-[[nodiscard]]
 auto TcpServer::listen(u16 port, i32 backlog) -> bool {
     close();
     listenSocket_ = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
@@ -103,7 +102,6 @@ auto TcpServer::acceptLoop(std::atomic<bool>& running, PeerManager& peers, const
     }
 }
 
-[[nodiscard]]
 auto TcpServer::setSocketRecvTimeout(SocketHandle sock, i32 milliseconds) -> bool {
 #ifdef _WIN32
     const DWORD timeout = static_cast<DWORD>(milliseconds);
@@ -116,7 +114,6 @@ auto TcpServer::setSocketRecvTimeout(SocketHandle sock, i32 milliseconds) -> boo
 #endif
 }
 
-[[nodiscard]]
 auto TcpServer::sendAll(SocketHandle sock, const std::string& data) -> bool {
     if (sock == kInvalidSocket) {
         return false;
@@ -133,7 +130,6 @@ auto TcpServer::sendAll(SocketHandle sock, const std::string& data) -> bool {
     return true;
 }
 
-[[nodiscard]]
 auto TcpServer::recvLine(SocketHandle sock, std::string& line) -> bool {
     line.clear();
     if (sock == kInvalidSocket) {
@@ -193,7 +189,6 @@ auto TcpServer::close() -> void {
     closeSocket(listenSocket_);
 }
 
-[[nodiscard]]
 auto TcpServer::isOpen() const -> bool {
     return listenSocket_ != kInvalidSocket;
 }

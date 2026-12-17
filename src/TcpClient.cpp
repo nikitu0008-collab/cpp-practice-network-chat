@@ -1,4 +1,4 @@
-﻿#include "../include/TcpClient.hpp"
+#include "../include/TcpClient.hpp"
 
 #include <cstring>
 #include <print>
@@ -7,7 +7,6 @@ TcpClient::~TcpClient() {
     close();
 }
 
-[[nodiscard]]
 auto TcpClient::connectTo(const std::string& ip, u16 port) -> bool {
     close();
     socket_ = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
@@ -40,7 +39,6 @@ auto TcpClient::connectTo(const std::string& ip, u16 port) -> bool {
     return true;
 }
 
-[[nodiscard]]
 auto TcpClient::sendAll(const std::string& data) const -> bool {
     if (socket_ == kInvalidSocket) {
         return false;
@@ -59,7 +57,6 @@ auto TcpClient::sendAll(const std::string& data) const -> bool {
     return true;
 }
 
-[[nodiscard]]
 auto TcpClient::recvSome(std::string& out) const -> i32 {
     out.clear();
     if (socket_ == kInvalidSocket) {
@@ -74,7 +71,6 @@ auto TcpClient::recvSome(std::string& out) const -> i32 {
     return received;
 }
 
-[[nodiscard]]
 auto TcpClient::recvLine(std::string& line) const -> bool {
     line.clear();
     if (socket_ == kInvalidSocket) {
@@ -101,12 +97,10 @@ auto TcpClient::close() -> void {
     closeSocket(socket_);
 }
 
-[[nodiscard]]
 auto TcpClient::isOpen() const -> bool {
     return socket_ != kInvalidSocket;
 }
 
-[[nodiscard]]
 auto TcpClient::sendLine(const std::string& ip, u16 port, const std::string& line) -> bool {
     TcpClient client;
     if (!client.connectTo(ip, port)) {
