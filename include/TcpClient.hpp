@@ -5,25 +5,25 @@
 #include <string>
 
 class TcpClient {
-public:
+  public:
     TcpClient() = default;
     ~TcpClient();
 
     [[nodiscard]]
-    auto connectTo(const std::string& ip, u16 port) -> bool;
+    auto connectTo(const std::string &ip, u16 port) -> bool;
     [[nodiscard]]
-    auto sendAll(const std::string& data) const -> bool;
+    auto sendAll(const std::string &data) const -> bool;
     [[nodiscard]]
-    auto recvSome(std::string& out) -> i32;
+    auto recvSome(std::string &out) -> i32;
     [[nodiscard]]
-    auto recvLine(std::string& line) -> bool;
+    auto recvLine(std::string &line) -> bool;
     auto close() -> void;
     [[nodiscard]]
     auto isOpen() const -> bool;
 
     [[nodiscard]]
-    static auto sendLine(const std::string& ip, u16 port, const std::string& line) -> bool;
+    static auto sendLine(const std::string &ip, u16 port, const std::string &line) -> bool;
 
-private:
+  private:
     SocketHandle socket_ = kInvalidSocket;
 };

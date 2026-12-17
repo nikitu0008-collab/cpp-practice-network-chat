@@ -2,11 +2,9 @@
 
 #include <print>
 
-TcpClient::~TcpClient() {
-    close();
-}
+TcpClient::~TcpClient() { close(); }
 
-auto TcpClient::connectTo(const std::string& ip, u16 port) -> bool {
+auto TcpClient::connectTo(const std::string &ip, u16 port) -> bool {
     close();
     socket_ = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
     if (socket_ == kInvalidSocket) {
@@ -24,7 +22,8 @@ auto TcpClient::connectTo(const std::string& ip, u16 port) -> bool {
         return false;
     }
 
-    if (::connect(socket_, reinterpret_cast<sockaddr*>(&serverInfo), static_cast<int>(sizeof(serverInfo))) != 0) {
+    if (::connect(socket_, reinterpret_cast<sockaddr *>(&serverInfo),
+                  static_cast<int>(sizeof(serverInfo))) != 0) {
         std::println(stderr, "[TCP] connect() failed: {}:{}", ip, port);
         close();
         return false;
@@ -33,15 +32,15 @@ auto TcpClient::connectTo(const std::string& ip, u16 port) -> bool {
     return true;
 }
 
-auto TcpClient::sendAll(const std::string& data) const -> bool {
+auto TcpClient::sendAll(const std::string &data) const -> bool {
     if (socket_ == kInvalidSocket) {
         return false;
     }
 
     std::size_t totalSent = 0;
     while (totalSent < data.size()) {
-        const int sentBytes = ::send(socket_, data.data() + totalSent,
-                                     static_cast<int>(data.size() - totalSent), 0);
+        const int sentBytes =
+            ::send(socket_, data.data() + totalSent, static_cast<int>(data.size() - totalSent), 0);
         if (sentBytes <= 0) {
             return false;
         }
@@ -51,7 +50,7 @@ auto TcpClient::sendAll(const std::string& data) const -> bool {
     return true;
 }
 
-auto TcpClient::recvSome(std::string& out) -> i32 {
+auto TcpClient::recvSome(std::string &out) -> i32 {
     out.clear();
     if (socket_ == kInvalidSocket) {
         return -1;
@@ -65,7 +64,7 @@ auto TcpClient::recvSome(std::string& out) -> i32 {
     return received;
 }
 
-auto TcpClient::recvLine(std::string& line) -> bool {
+auto TcpClient::recvLine(std::string &line) -> bool {
     line.clear();
     if (socket_ == kInvalidSocket) {
         return false;
@@ -87,15 +86,11 @@ auto TcpClient::recvLine(std::string& line) -> bool {
     }
 }
 
-auto TcpClient::close() -> void {
-    closeSocket(socket_);
-}
+auto TcpClient::close() -> void { closeSocket(socket_); }
 
-auto TcpClient::isOpen() const -> bool {
-    return socket_ != kInvalidSocket;
-}
+auto TcpClient::isOpen() const -> bool { return socket_ != kInvalidSocket; }
 
-auto TcpClient::sendLine(const std::string& ip, u16 port, const std::string& line) -> bool {
+auto TcpClient::sendLine(const std::string &ip, u16 port, const std::string &line) -> bool {
     TcpClient client;
     if (!client.connectTo(ip, port)) {
         return false;

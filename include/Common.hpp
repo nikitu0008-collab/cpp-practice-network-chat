@@ -20,8 +20,8 @@ using i64 = std::int64_t;
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <winsock2.h>
-#include <ws2tcpip.h>
 #include <ws2def.h>
+#include <ws2tcpip.h>
 using SocketHandle = SOCKET;
 constexpr SocketHandle kInvalidSocket = INVALID_SOCKET;
 #else
@@ -46,13 +46,11 @@ struct ChatMessage {
     std::string type, senderId, nick, payload;
 };
 
-auto closeSocket(SocketHandle& s) -> void;
+auto closeSocket(SocketHandle &s) -> void;
 auto netStartup() -> bool;
 auto netCleanup() -> void;
 
-auto makeMessage(const std::string& type,
-                 const std::string& senderId,
-                 const std::string& nick,
-                 const std::string& payload) -> std::string;
-auto parseMessage(const std::string& line, ChatMessage& out) -> bool;
-auto trim(const std::string& s) -> std::string;
+auto makeMessage(const std::string &type, const std::string &senderId, const std::string &nick,
+                 const std::string &payload) -> std::string;
+auto parseMessage(const std::string &line, ChatMessage &out) -> bool;
+auto trim(const std::string &s) -> std::string;

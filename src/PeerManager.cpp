@@ -2,7 +2,7 @@
 
 #include <mutex>
 
-auto PeerManager::addOrUpdate(const Peer& peer) -> void {
+auto PeerManager::addOrUpdate(const Peer &peer) -> void {
     std::lock_guard<std::mutex> lock(mutex_);
     std::unordered_map<std::string, Peer>::iterator it = peers_.find(peer.id);
     if (it != peers_.end()) {
@@ -16,13 +16,13 @@ auto PeerManager::addOrUpdate(const Peer& peer) -> void {
     peers_.emplace(peer.id, entry);
 }
 
-auto PeerManager::remove(const std::string& id) -> bool {
+auto PeerManager::remove(const std::string &id) -> bool {
     std::lock_guard<std::mutex> lock(mutex_);
     const std::size_t erased = peers_.erase(id);
     return erased > 0;
 }
 
-auto PeerManager::find(const std::string& id) const -> std::optional<Peer> {
+auto PeerManager::find(const std::string &id) const -> std::optional<Peer> {
     std::lock_guard<std::mutex> lock(mutex_);
     std::unordered_map<std::string, Peer>::const_iterator it = peers_.find(id);
     if (it == peers_.end()) {
@@ -35,7 +35,8 @@ auto PeerManager::snapshot() const -> std::vector<Peer> {
     std::lock_guard<std::mutex> lock(mutex_);
     std::vector<Peer> result;
     result.reserve(peers_.size());
-    for (std::unordered_map<std::string, Peer>::const_iterator it = peers_.begin(); it != peers_.end(); it++) {
+    for (std::unordered_map<std::string, Peer>::const_iterator it = peers_.begin();
+         it != peers_.end(); it++) {
         result.push_back(it->second);
     }
     return result;

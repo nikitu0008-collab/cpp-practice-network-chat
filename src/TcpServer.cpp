@@ -5,9 +5,7 @@
 #include <thread>
 #include <vector>
 
-TcpServer::~TcpServer() {
-    close();
-}
+TcpServer::~TcpServer() { close(); }
 
 auto TcpServer::listen(u16 port, i32 backlog) -> bool {
     close();
@@ -19,7 +17,8 @@ auto TcpServer::listen(u16 port, i32 backlog) -> bool {
 
     int reuse = 1;
 #ifdef _WIN32
-    setsockopt(listenSocket_, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char*>(&reuse), sizeof(reuse));
+    setsockopt(listenSocket_, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char *>(&reuse),
+               sizeof(reuse));
 #else
     setsockopt(listenSocket_, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse));
 #endif
@@ -29,7 +28,8 @@ auto TcpServer::listen(u16 port, i32 backlog) -> bool {
     serverInfo.sin_port = htons(port);
     serverInfo.sin_addr.s_addr = htonl(INADDR_ANY);
 
-    if (::bind(listenSocket_, reinterpret_cast<sockaddr*>(&serverInfo), static_cast<int>(sizeof(serverInfo))) != 0) {
+    if (::bind(listenSocket_, reinterpret_cast<sockaddr *>(&serverInfo),
+               static_cast<int>(sizeof(serverInfo))) != 0) {
         std::println(stderr, "[TCP] bind() failed on port {}", port);
         close();
         return false;
@@ -52,8 +52,8 @@ auto TcpServer::listen(u16 port, i32 backlog) -> bool {
     return true;
 }
 
-auto TcpServer::acceptLoop(std::atomic<bool>& running, PeerManager& peers, const std::string& selfId,
-                           const std::string& selfNick) -> void {
+auto TcpServer::acceptLoop(std::atomic<bool> &running, PeerManager &peers,
+                           const std::string &selfId, const std::string &selfNick) -> void {
     std::vector<std::thread> workers;
 
     while (running.load()) {
@@ -69,7 +69,7 @@ auto TcpServer::acceptLoop(std::atomic<bool>& running, PeerManager& peers, const
         socklen_t clientInfoSize = static_cast<socklen_t>(sizeof(clientInfo));
 #endif
         SocketHandle clientSock =
-            ::accept(listenSocket_, reinterpret_cast<sockaddr*>(&clientInfo), &clientInfoSize);
+            ::accept(listenSocket_, reinterpret_cast<sockaddr *>(&clientInfo), &clientInfoSize);
         if (clientSock == kInvalidSocket) {
             std::this_thread::sleep_for(std::chrono::milliseconds(50));
             continue;
@@ -98,7 +98,7 @@ auto TcpServer::acceptLoop(std::atomic<bool>& running, PeerManager& peers, const
         });
     }
 
-    for (std::thread& worker : workers) {
+    for (std::thread &worker : workers) {
         if (worker.joinable()) {
             worker.join();
         }
@@ -108,23 +108,26 @@ auto TcpServer::acceptLoop(std::atomic<bool>& running, PeerManager& peers, const
 auto TcpServer::setSocketRecvTimeout(SocketHandle sock, i32 milliseconds) -> bool {
 #ifdef _WIN32
     const DWORD timeout = static_cast<DWORD>(milliseconds);
-    return setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char*>(&timeout), sizeof(timeout)) == 0;
+    return setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char *>(&timeout),
+                      sizeof(timeout)) == 0;
 #else
     timeval timeout;
     timeout.tv_sec = milliseconds / 1000;
     timeout.tv_usec = (milliseconds % 1000) * 1000;
-    return setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char*>(&timeout), sizeof(timeout)) == 0;
+    return setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char *>(&timeout),
+                      sizeof(timeout)) == 0;
 #endif
 }
 
-auto TcpServer::sendAll(SocketHandle sock, const std::string& data) -> bool {
+auto TcpServer::sendAll(SocketHandle sock, const std::string &data) -> bool {
     if (sock == kInvalidSocket) {
         return false;
     }
 
     std::size_t totalSent = 0;
     while (totalSent < data.size()) {
-        const int sentBytes = ::send(sock, data.data() + totalSent, static_cast<int>(data.size() - totalSent), 0);
+        const int sentBytes =
+            ::send(sock, data.data() + totalSent, static_cast<int>(data.size() - totalSent), 0);
         if (sentBytes <= 0) {
             return false;
         }
@@ -133,7 +136,7 @@ auto TcpServer::sendAll(SocketHandle sock, const std::string& data) -> bool {
     return true;
 }
 
-auto TcpServer::recvLine(SocketHandle sock, std::string& line) -> bool {
+auto TcpServer::recvLine(SocketHandle sock, std::string &line) -> bool {
     line.clear();
     if (sock == kInvalidSocket) {
         return false;
@@ -155,8 +158,9 @@ auto TcpServer::recvLine(SocketHandle sock, std::string& line) -> bool {
     }
 }
 
-auto TcpServer::handleClient(SocketHandle clientSock, const std::string& clientIp, PeerManager& peers,
-                             const std::string& selfId, const std::string& selfNick) -> void {
+auto TcpServer::handleClient(SocketHandle clientSock, const std::string &clientIp,
+                             PeerManager &peers, const std::string &selfId,
+                             const std::string &selfNick) -> void {
     std::string line;
     if (!recvLine(clientSock, line)) {
         return;
@@ -187,10 +191,6 @@ auto TcpServer::handleClient(SocketHandle clientSock, const std::string& clientI
     std::println("[TCP] unsupported message type '{}' from {}", msg.type, clientIp);
 }
 
-auto TcpServer::close() -> void {
-    closeSocket(listenSocket_);
-}
+auto TcpServer::close() -> void { closeSocket(listenSocket_); }
 
-auto TcpServer::isOpen() const -> bool {
-    return listenSocket_ != kInvalidSocket;
-}
+auto TcpServer::isOpen() const -> bool { return listenSocket_ != kInvalidSocket; }
