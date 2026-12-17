@@ -42,7 +42,8 @@ static auto makeDefaultId() -> std::string {
 #else
     const unsigned long pid = static_cast<unsigned long>(::getpid());
 #endif
-    return "1205_" + std::to_string(pid) + "_" + std::to_string(msValue % 10000);
+    // "1205_" — префикс группы из ТЗ; pid + полный timestamp дают уникальность
+    return "1205_" + std::to_string(pid) + "_" + std::to_string(msValue);
 }
 
 auto main() -> int {
@@ -80,7 +81,7 @@ auto main() -> int {
     PeerManager peers;
 
     if (!udp.open()) {
-        std::cerr << "[UDP] open() failed\n";
+        std::println(stderr, "[UDP] open() failed");
     } else if (!udp.bindPort(kChatPort)) {
         std::println("[UDP] bindPort() is not implemented yet");
     }

@@ -1,4 +1,4 @@
-﻿#include "../include/PeerManager.hpp"
+#include "../include/PeerManager.hpp"
 
 #include <mutex>
 
@@ -16,14 +16,12 @@ auto PeerManager::addOrUpdate(const Peer& peer) -> void {
     peers_.emplace(peer.id, entry);
 }
 
-[[nodiscard]]
 auto PeerManager::remove(const std::string& id) -> bool {
     std::lock_guard<std::mutex> lock(mutex_);
     const std::size_t erased = peers_.erase(id);
     return erased > 0;
 }
 
-[[nodiscard]]
 auto PeerManager::find(const std::string& id) const -> std::optional<Peer> {
     std::lock_guard<std::mutex> lock(mutex_);
     std::unordered_map<std::string, Peer>::const_iterator it = peers_.find(id);
@@ -33,7 +31,6 @@ auto PeerManager::find(const std::string& id) const -> std::optional<Peer> {
     return it->second;
 }
 
-[[nodiscard]]
 auto PeerManager::snapshot() const -> std::vector<Peer> {
     std::lock_guard<std::mutex> lock(mutex_);
     std::vector<Peer> result;
@@ -44,13 +41,11 @@ auto PeerManager::snapshot() const -> std::vector<Peer> {
     return result;
 }
 
-[[nodiscard]]
 auto PeerManager::size() const -> std::size_t {
     std::lock_guard<std::mutex> lock(mutex_);
     return peers_.size();
 }
 
-[[nodiscard]]
 auto PeerManager::removeStale(std::chrono::seconds maxAge) -> std::size_t {
     std::lock_guard<std::mutex> lock(mutex_);
     const std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();

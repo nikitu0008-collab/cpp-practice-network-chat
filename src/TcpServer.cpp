@@ -1,15 +1,14 @@
-﻿#include "../include/TcpServer.hpp"
+#include "../include/TcpServer.hpp"
 
 #include <chrono>
-#include <cstring>
 #include <print>
 #include <thread>
+#include <vector>
 
 TcpServer::~TcpServer() {
     close();
 }
 
-[[nodiscard]]
 auto TcpServer::listen(u16 port, i32 backlog) -> bool {
     close();
     listenSocket_ = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
@@ -25,12 +24,7 @@ auto TcpServer::listen(u16 port, i32 backlog) -> bool {
     setsockopt(listenSocket_, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse));
 #endif
 
-    sockaddr_in serverInfo;
-#ifdef _WIN32
-    SecureZeroMemory(&serverInfo, sizeof(serverInfo));
-#else
-    std::memset(&serverInfo, 0, sizeof(serverInfo));
-#endif
+    sockaddr_in serverInfo{};
     serverInfo.sin_family = AF_INET;
     serverInfo.sin_port = htons(port);
     serverInfo.sin_addr.s_addr = htonl(INADDR_ANY);
@@ -60,18 +54,18 @@ auto TcpServer::listen(u16 port, i32 backlog) -> bool {
 
 auto TcpServer::acceptLoop(std::atomic<bool>& running, PeerManager& peers, const std::string& selfId,
                            const std::string& selfNick) -> void {
+    std::vector<std::thread> workers;
+
     while (running.load()) {
         if (!isOpen()) {
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
             continue;
         }
 
-        sockaddr_in clientInfo;
+        sockaddr_in clientInfo{};
 #ifdef _WIN32
-        SecureZeroMemory(&clientInfo, sizeof(clientInfo));
         int clientInfoSize = static_cast<int>(sizeof(clientInfo));
 #else
-        std::memset(&clientInfo, 0, sizeof(clientInfo));
         socklen_t clientInfoSize = static_cast<socklen_t>(sizeof(clientInfo));
 #endif
         SocketHandle clientSock =
@@ -98,12 +92,19 @@ auto TcpServer::acceptLoop(std::atomic<bool>& running, PeerManager& peers, const
             }
         }
 
-        handleClient(clientSock, clientIp, peers, selfId, selfNick);
-        closeSocket(clientSock);
+        workers.emplace_back([clientSock, clientIp, &peers, &selfId, &selfNick]() -> void {
+            handleClient(clientSock, clientIp, peers, selfId, selfNick);
+            closeSocket(clientSock);
+        });
+    }
+
+    for (std::thread& worker : workers) {
+        if (worker.joinable()) {
+            worker.join();
+        }
     }
 }
 
-[[nodiscard]]
 auto TcpServer::setSocketRecvTimeout(SocketHandle sock, i32 milliseconds) -> bool {
 #ifdef _WIN32
     const DWORD timeout = static_cast<DWORD>(milliseconds);
@@ -116,7 +117,6 @@ auto TcpServer::setSocketRecvTimeout(SocketHandle sock, i32 milliseconds) -> boo
 #endif
 }
 
-[[nodiscard]]
 auto TcpServer::sendAll(SocketHandle sock, const std::string& data) -> bool {
     if (sock == kInvalidSocket) {
         return false;
@@ -133,7 +133,6 @@ auto TcpServer::sendAll(SocketHandle sock, const std::string& data) -> bool {
     return true;
 }
 
-[[nodiscard]]
 auto TcpServer::recvLine(SocketHandle sock, std::string& line) -> bool {
     line.clear();
     if (sock == kInvalidSocket) {
@@ -174,7 +173,6 @@ auto TcpServer::handleClient(SocketHandle clientSock, const std::string& clientI
         peer.id = msg.senderId;
         peer.nick = msg.nick;
         peer.ip = clientIp;
-        peer.port = kChatPort;
         peers.addOrUpdate(peer);
 
         std::println("[MSG] {} ({}): {}", msg.nick, msg.senderId, msg.payload);
@@ -193,7 +191,6 @@ auto TcpServer::close() -> void {
     closeSocket(listenSocket_);
 }
 
-[[nodiscard]]
 auto TcpServer::isOpen() const -> bool {
     return listenSocket_ != kInvalidSocket;
 }
