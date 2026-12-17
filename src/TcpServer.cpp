@@ -1,7 +1,6 @@
 #include "../include/TcpServer.hpp"
 
 #include <chrono>
-#include <cstring>
 #include <print>
 #include <thread>
 
@@ -24,12 +23,7 @@ auto TcpServer::listen(u16 port, i32 backlog) -> bool {
     setsockopt(listenSocket_, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse));
 #endif
 
-    sockaddr_in serverInfo;
-#ifdef _WIN32
-    SecureZeroMemory(&serverInfo, sizeof(serverInfo));
-#else
-    std::memset(&serverInfo, 0, sizeof(serverInfo));
-#endif
+    sockaddr_in serverInfo{};
     serverInfo.sin_family = AF_INET;
     serverInfo.sin_port = htons(port);
     serverInfo.sin_addr.s_addr = htonl(INADDR_ANY);
@@ -65,12 +59,10 @@ auto TcpServer::acceptLoop(std::atomic<bool>& running, PeerManager& peers, const
             continue;
         }
 
-        sockaddr_in clientInfo;
+        sockaddr_in clientInfo{};
 #ifdef _WIN32
-        SecureZeroMemory(&clientInfo, sizeof(clientInfo));
         int clientInfoSize = static_cast<int>(sizeof(clientInfo));
 #else
-        std::memset(&clientInfo, 0, sizeof(clientInfo));
         socklen_t clientInfoSize = static_cast<socklen_t>(sizeof(clientInfo));
 #endif
         SocketHandle clientSock =

@@ -1,6 +1,5 @@
 #include "../include/TcpClient.hpp"
 
-#include <cstring>
 #include <print>
 
 TcpClient::~TcpClient() {
@@ -15,12 +14,7 @@ auto TcpClient::connectTo(const std::string& ip, u16 port) -> bool {
         return false;
     }
 
-    sockaddr_in serverInfo;
-#ifdef _WIN32
-    SecureZeroMemory(&serverInfo, sizeof(serverInfo));
-#else
-    std::memset(&serverInfo, 0, sizeof(serverInfo));
-#endif
+    sockaddr_in serverInfo{};
     serverInfo.sin_family = AF_INET;
     serverInfo.sin_port = htons(port);
 
