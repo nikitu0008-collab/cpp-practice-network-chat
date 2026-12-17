@@ -3,6 +3,7 @@
 #include <chrono>
 #include <print>
 #include <thread>
+#include <vector>
 
 TcpServer::~TcpServer() {
     close();
@@ -53,6 +54,8 @@ auto TcpServer::listen(u16 port, i32 backlog) -> bool {
 
 auto TcpServer::acceptLoop(std::atomic<bool>& running, PeerManager& peers, const std::string& selfId,
                            const std::string& selfNick) -> void {
+    std::vector<std::thread> workers;
+
     while (running.load()) {
         if (!isOpen()) {
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
@@ -89,8 +92,16 @@ auto TcpServer::acceptLoop(std::atomic<bool>& running, PeerManager& peers, const
             }
         }
 
-        handleClient(clientSock, clientIp, peers, selfId, selfNick);
-        closeSocket(clientSock);
+        workers.emplace_back([clientSock, clientIp, &peers, &selfId, &selfNick]() -> void {
+            handleClient(clientSock, clientIp, peers, selfId, selfNick);
+            closeSocket(clientSock);
+        });
+    }
+
+    for (std::thread& worker : workers) {
+        if (worker.joinable()) {
+            worker.join();
+        }
     }
 }
 
