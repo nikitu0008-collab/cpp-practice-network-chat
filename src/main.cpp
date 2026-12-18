@@ -48,20 +48,41 @@ auto main() -> int {
 
     std::string nick, self_id;
 
-    std::print("Nickname: ");
-    std::cout.flush();
-    std::getline(std::cin, nick);
-    nick = trim(nick);
-    if (nick.empty()) {
-        nick = "User";
+    while (true) {
+        std::print("Nickname: ");
+        std::cout.flush();
+        if (!std::getline(std::cin, nick)) {
+            netCleanup();
+            return 1;
+        }
+        nick = trim(nick);
+        if (nick.empty()) {
+            nick = "User";
+        }
+        if (nick.find('|') != std::string::npos) {
+            std::println(stderr, "Nickname must not contain '|'");
+            continue;
+        }
+        break;
     }
 
-    std::print("Sender ID (enter to auto-generate): ");
-    std::cout.flush();
-    std::getline(std::cin, self_id);
-    self_id = trim(self_id);
-    if (self_id.empty()) {
-        self_id = makeDefaultId();
+    while (true) {
+        std::print("Sender ID (enter to auto-generate): ");
+        std::cout.flush();
+        if (!std::getline(std::cin, self_id)) {
+            netCleanup();
+            return 1;
+        }
+        self_id = trim(self_id);
+        if (self_id.empty()) {
+            self_id = makeDefaultId();
+            break;
+        }
+        if (self_id.find('|') != std::string::npos || self_id.find(' ') != std::string::npos) {
+            std::println(stderr, "Sender ID must not contain '|' or spaces");
+            continue;
+        }
+        break;
     }
 
     std::println("Starting as {} ({}) on port {}", nick, self_id, k_chat_port);

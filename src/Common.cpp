@@ -56,6 +56,9 @@ auto parseMessage(const std::string &line, ChatMessage &out) -> bool {
     out.sender_id = parts.at(3);
     out.nick = parts.at(4);
     out.payload = parts.at(5);
+    if (out.type.empty() || out.sender_id.empty() || out.nick.empty()) {
+        return false;
+    }
     return true;
 }
 
