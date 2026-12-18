@@ -38,21 +38,6 @@ static auto makeDefaultId() -> std::string {
     return "1205_" + std::to_string(pid) + "_" + std::to_string(ms_value);
 }
 
-[[nodiscard]]
-static auto parsePort(const std::string &text, u16 &out) -> bool {
-    try {
-        std::size_t parsed = 0;
-        const int value = std::stoi(text, &parsed);
-        if (parsed != text.size() || value < 1 || value > 65535) {
-            return false;
-        }
-        out = static_cast<u16>(value);
-        return true;
-    } catch (...) {
-        return false;
-    }
-}
-
 auto main() -> int {
     std::signal(SIGINT, signalHandler);
 
@@ -101,10 +86,9 @@ auto main() -> int {
         std::println(stderr, "[TCP] listen() failed on port {}", k_chat_port);
     }
 
+    const std::string broadcast_address = "255.255.255.255";
     std::thread broadcaster([&]() -> void {
-        const std::string broadcast_address = "255.255.255.255";
-        const std::string announce =
-            makeMessage("HELLO", self_id, nick, std::to_string(k_chat_port));
+        const std::string announce = makeMessage("HELLO", self_id, nick, "");
         constexpr auto k_cleanup_interval = std::chrono::seconds(10);
         auto last_cleanup = std::chrono::steady_clock::now();
         bool warned = false;
@@ -143,20 +127,25 @@ auto main() -> int {
             }
 
             ChatMessage msg;
-            if (!parseMessage(data, msg) || msg.type != "HELLO" || msg.sender_id == self_id) {
+            if (!parseMessage(data, msg) || msg.sender_id == self_id) {
                 continue;
             }
 
-            u16 peer_port = k_chat_port;
-            if (!parsePort(msg.payload, peer_port)) {
-                peer_port = sender_port != 0 ? sender_port : k_chat_port;
+            if (msg.type == "BYE") {
+                if (peers.remove(msg.sender_id)) {
+                    std::println("[UDP] peer left: {} ({})", msg.nick, msg.sender_id);
+                }
+                continue;
+            }
+            if (msg.type != "HELLO") {
+                continue;
             }
 
             Peer peer;
             peer.id = msg.sender_id;
             peer.nick = msg.nick;
             peer.ip = sender_ip;
-            peer.port = peer_port;
+            peer.port = sender_port != 0 ? sender_port : k_chat_port;
             const bool is_new = !peers.find(msg.sender_id).has_value();
             peers.addOrUpdate(peer);
             if (is_new) {
@@ -209,6 +198,7 @@ auto main() -> int {
     }
 
     g_running.store(false);
+    udp.sendTo(broadcast_address, k_chat_port, makeMessage("BYE", self_id, nick, ""));
     udp.close();
     server.close();
 

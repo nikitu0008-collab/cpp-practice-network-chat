@@ -21,12 +21,7 @@ auto netCleanup() -> void {
 
 auto makeMessage(const std::string &type, const std::string &sender_id, const std::string &nick,
                  const std::string &payload) -> std::string {
-    std::string msg =
-        std::string(k_proto) + "|" + type + "|" + sender_id + "|" + nick + "|" + payload;
-    if (msg.empty() || msg.back() != '\n') {
-        msg.push_back('\n');
-    }
-    return msg;
+    return std::string(k_proto) + "|" + type + "|" + sender_id + "|" + nick + "|" + payload;
 }
 
 auto parseMessage(const std::string &line, ChatMessage &out) -> bool {

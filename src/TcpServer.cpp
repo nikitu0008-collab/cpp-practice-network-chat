@@ -165,7 +165,7 @@ auto TcpServer::handleClient(SocketHandle client_sock, const std::string &client
         peers.addOrUpdate(peer);
 
         std::println("[MSG] {} ({}): {}", msg.nick, msg.sender_id, msg.payload);
-        const std::string ack = makeMessage("ACK", self_id, self_nick, "");
+        const std::string ack = makeMessage("ACK", self_id, self_nick, "") + "\n";
         const bool ok = sendAll(client_sock, ack);
         if (!ok) {
             std::println(stderr, "[TCP] failed to send ACK to {}", client_ip);
