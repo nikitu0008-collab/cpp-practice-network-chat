@@ -25,5 +25,5 @@ class TcpClient {
     static auto sendLine(const std::string &ip, u16 port, const std::string &line) -> bool;
 
   private:
-    SocketHandle socket_ = kInvalidSocket;
+    SocketHandle socket_ = k_invalid_socket;
 };

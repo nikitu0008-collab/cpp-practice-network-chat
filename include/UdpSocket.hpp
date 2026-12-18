@@ -20,11 +20,11 @@ class UdpSocket {
     [[nodiscard]]
     auto sendTo(const std::string &ip, u16 port, const std::string &data) const -> bool;
     [[nodiscard]]
-    auto recvFrom(std::string &outData, std::string &senderIp, u16 &senderPort) -> i32;
+    auto recvFrom(std::string &out_data, std::string &sender_ip, u16 &sender_port) -> i32;
     auto close() -> void;
     [[nodiscard]]
     auto isOpen() const -> bool;
 
   private:
-    SocketHandle socket_ = kInvalidSocket;
+    SocketHandle socket_ = k_invalid_socket;
 };

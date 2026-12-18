@@ -7,12 +7,12 @@ auto PeerManager::addOrUpdate(const Peer &peer) -> void {
     std::unordered_map<std::string, Peer>::iterator it = peers_.find(peer.id);
     if (it != peers_.end()) {
         it->second = peer;
-        it->second.lastSeen = std::chrono::steady_clock::now();
+        it->second.last_seen = std::chrono::steady_clock::now();
         return;
     }
 
     Peer entry = peer;
-    entry.lastSeen = std::chrono::steady_clock::now();
+    entry.last_seen = std::chrono::steady_clock::now();
     peers_.emplace(peer.id, entry);
 }
 
@@ -47,12 +47,12 @@ auto PeerManager::size() const -> std::size_t {
     return peers_.size();
 }
 
-auto PeerManager::removeStale(std::chrono::seconds maxAge) -> std::size_t {
+auto PeerManager::removeStale(std::chrono::seconds max_age) -> std::size_t {
     std::lock_guard<std::mutex> lock(mutex_);
     const std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
     std::size_t removed = 0;
     for (std::unordered_map<std::string, Peer>::iterator it = peers_.begin(); it != peers_.end();) {
-        if (now - it->second.lastSeen > maxAge) {
+        if (now - it->second.last_seen > max_age) {
             it = peers_.erase(it);
             removed++;
         } else {

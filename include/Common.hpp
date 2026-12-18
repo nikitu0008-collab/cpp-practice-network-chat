@@ -23,34 +23,34 @@ using i64 = std::int64_t;
 #include <ws2def.h>
 #include <ws2tcpip.h>
 using SocketHandle = SOCKET;
-constexpr SocketHandle kInvalidSocket = INVALID_SOCKET;
+constexpr SocketHandle k_invalid_socket = INVALID_SOCKET;
 #else
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <unistd.h>
 using SocketHandle = int;
-constexpr SocketHandle kInvalidSocket = -1;
+constexpr SocketHandle k_invalid_socket = -1;
 #endif
 
-constexpr u16 kChatPort = 49500;
-constexpr std::string_view kProto = "ITTOP|1";
+constexpr u16 k_chat_port = 49500;
+constexpr std::string_view k_proto = "ITTOP|1";
 
 struct Peer {
     std::string id, nick, ip;
-    u16 port = kChatPort;
-    std::chrono::steady_clock::time_point lastSeen = std::chrono::steady_clock::now();
+    u16 port = k_chat_port;
+    std::chrono::steady_clock::time_point last_seen = std::chrono::steady_clock::now();
 };
 
 struct ChatMessage {
-    std::string type, senderId, nick, payload;
+    std::string type, sender_id, nick, payload;
 };
 
 auto closeSocket(SocketHandle &s) -> void;
 auto netStartup() -> bool;
 auto netCleanup() -> void;
 
-auto makeMessage(const std::string &type, const std::string &senderId, const std::string &nick,
+auto makeMessage(const std::string &type, const std::string &sender_id, const std::string &nick,
                  const std::string &payload) -> std::string;
 auto parseMessage(const std::string &line, ChatMessage &out) -> bool;
 auto trim(const std::string &s) -> std::string;

@@ -7,23 +7,23 @@ TcpClient::~TcpClient() { close(); }
 auto TcpClient::connectTo(const std::string &ip, u16 port) -> bool {
     close();
     socket_ = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-    if (socket_ == kInvalidSocket) {
+    if (socket_ == k_invalid_socket) {
         std::println(stderr, "[TCP] socket() failed");
         return false;
     }
 
-    sockaddr_in serverInfo{};
-    serverInfo.sin_family = AF_INET;
-    serverInfo.sin_port = htons(port);
+    sockaddr_in server_info{};
+    server_info.sin_family = AF_INET;
+    server_info.sin_port = htons(port);
 
-    if (inet_pton(AF_INET, ip.c_str(), &serverInfo.sin_addr) != 1) {
+    if (inet_pton(AF_INET, ip.c_str(), &server_info.sin_addr) != 1) {
         std::println(stderr, "[TCP] invalid address: {}", ip);
         close();
         return false;
     }
 
-    if (::connect(socket_, reinterpret_cast<sockaddr *>(&serverInfo),
-                  static_cast<int>(sizeof(serverInfo))) != 0) {
+    if (::connect(socket_, reinterpret_cast<sockaddr *>(&server_info),
+                  static_cast<int>(sizeof(server_info))) != 0) {
         std::println(stderr, "[TCP] connect() failed: {}:{}", ip, port);
         close();
         return false;
@@ -33,18 +33,18 @@ auto TcpClient::connectTo(const std::string &ip, u16 port) -> bool {
 }
 
 auto TcpClient::sendAll(const std::string &data) const -> bool {
-    if (socket_ == kInvalidSocket) {
+    if (socket_ == k_invalid_socket) {
         return false;
     }
 
-    std::size_t totalSent = 0;
-    while (totalSent < data.size()) {
-        const int sentBytes =
-            ::send(socket_, data.data() + totalSent, static_cast<int>(data.size() - totalSent), 0);
-        if (sentBytes <= 0) {
+    std::size_t total_sent = 0;
+    while (total_sent < data.size()) {
+        const int sent_bytes = ::send(socket_, data.data() + total_sent,
+                                      static_cast<int>(data.size() - total_sent), 0);
+        if (sent_bytes <= 0) {
             return false;
         }
-        totalSent += static_cast<std::size_t>(sentBytes);
+        total_sent += static_cast<std::size_t>(sent_bytes);
     }
 
     return true;
@@ -52,7 +52,7 @@ auto TcpClient::sendAll(const std::string &data) const -> bool {
 
 auto TcpClient::recvSome(std::string &out) -> i32 {
     out.clear();
-    if (socket_ == kInvalidSocket) {
+    if (socket_ == k_invalid_socket) {
         return -1;
     }
 
@@ -66,7 +66,7 @@ auto TcpClient::recvSome(std::string &out) -> i32 {
 
 auto TcpClient::recvLine(std::string &line) -> bool {
     line.clear();
-    if (socket_ == kInvalidSocket) {
+    if (socket_ == k_invalid_socket) {
         return false;
     }
 
@@ -88,7 +88,7 @@ auto TcpClient::recvLine(std::string &line) -> bool {
 
 auto TcpClient::close() -> void { closeSocket(socket_); }
 
-auto TcpClient::isOpen() const -> bool { return socket_ != kInvalidSocket; }
+auto TcpClient::isOpen() const -> bool { return socket_ != k_invalid_socket; }
 
 auto TcpClient::sendLine(const std::string &ip, u16 port, const std::string &line) -> bool {
     TcpClient client;

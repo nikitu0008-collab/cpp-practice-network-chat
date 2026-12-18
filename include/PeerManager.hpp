@@ -24,7 +24,7 @@ class PeerManager {
     [[nodiscard]]
     auto size() const -> std::size_t;
     [[nodiscard]]
-    auto removeStale(std::chrono::seconds maxAge = std::chrono::seconds(10)) -> std::size_t;
+    auto removeStale(std::chrono::seconds max_age = std::chrono::seconds(10)) -> std::size_t;
 
   private:
     mutable std::mutex mutex_;

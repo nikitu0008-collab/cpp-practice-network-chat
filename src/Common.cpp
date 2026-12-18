@@ -3,7 +3,7 @@
 #include <vector>
 
 auto closeSocket(SocketHandle &s) -> void {
-    if (s == kInvalidSocket) {
+    if (s == k_invalid_socket) {
         return;
     }
 #ifdef _WIN32
@@ -11,7 +11,7 @@ auto closeSocket(SocketHandle &s) -> void {
 #else
     ::close(s);
 #endif
-    s = kInvalidSocket;
+    s = k_invalid_socket;
 }
 
 auto netStartup() -> bool {
@@ -29,10 +29,10 @@ auto netCleanup() -> void {
 #endif
 }
 
-auto makeMessage(const std::string &type, const std::string &senderId, const std::string &nick,
+auto makeMessage(const std::string &type, const std::string &sender_id, const std::string &nick,
                  const std::string &payload) -> std::string {
     std::string msg =
-        std::string(kProto) + "|" + type + "|" + senderId + "|" + nick + "|" + payload;
+        std::string(k_proto) + "|" + type + "|" + sender_id + "|" + nick + "|" + payload;
     if (msg.empty() || msg.back() != '\n') {
         msg.push_back('\n');
     }
@@ -68,7 +68,7 @@ auto parseMessage(const std::string &line, ChatMessage &out) -> bool {
     }
 
     out.type = parts.at(2);
-    out.senderId = parts.at(3);
+    out.sender_id = parts.at(3);
     out.nick = parts.at(4);
     out.payload = parts.at(5);
     return true;
