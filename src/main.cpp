@@ -84,18 +84,28 @@ auto main() -> int {
     TcpServer server;
     PeerManager peers;
 
-    if (!udp.open()) {
-        logError("[UDP] open() failed");
-    } else if (!udp.enableBroadcast(true)) {
-        logError("[UDP] enableBroadcast() failed");
-    } else if (!udp.bindPort(k_chat_port)) {
-        logError("[UDP] bindPort() failed on port " + std::to_string(k_chat_port));
-    } else if (!udp.setRecvTimeoutMs(500)) {
-        logError("[UDP] setRecvTimeoutMs() failed");
-    }
+    auto failStartup = [&](const std::string &message) -> int {
+        logError(message);
+        udp.close();
+        server.close();
+        netCleanup();
+        return 1;
+    };
 
+    if (!udp.open()) {
+        return failStartup("[UDP] open() failed");
+    }
+    if (!udp.enableBroadcast(true)) {
+        return failStartup("[UDP] enableBroadcast() failed");
+    }
+    if (!udp.bindPort(k_chat_port)) {
+        return failStartup("[UDP] bindPort() failed on port " + std::to_string(k_chat_port));
+    }
+    if (!udp.setRecvTimeoutMs(500)) {
+        return failStartup("[UDP] setRecvTimeoutMs() failed");
+    }
     if (!server.listen(k_chat_port)) {
-        logError("[TCP] listen() failed on port " + std::to_string(k_chat_port));
+        return failStartup("[TCP] listen() failed on port " + std::to_string(k_chat_port));
     }
 
     const std::string broadcast_address = "255.255.255.255";
