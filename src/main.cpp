@@ -101,8 +101,7 @@ auto main() -> int {
     const std::string broadcast_address = "255.255.255.255";
     std::thread broadcaster([&]() -> void {
         const std::string announce = makeMessage("HELLO", self_id, nick, "");
-        constexpr auto k_cleanup_interval = std::chrono::seconds(10);
-        auto last_cleanup = std::chrono::steady_clock::now();
+        constexpr auto k_peer_timeout = std::chrono::seconds(10);
         bool warned = false;
 
         while (g_running.load()) {
@@ -111,13 +110,9 @@ auto main() -> int {
                 warned = true;
             }
 
-            const auto now = std::chrono::steady_clock::now();
-            if (now - last_cleanup >= k_cleanup_interval) {
-                const std::size_t removed = peers.removeStale(k_cleanup_interval);
-                if (removed > 0) {
-                    logLine("[UDP] removed " + std::to_string(removed) + " stale peer(s)");
-                }
-                last_cleanup = now;
+            const std::size_t removed = peers.removeStale(k_peer_timeout);
+            if (removed > 0) {
+                logLine("[UDP] removed " + std::to_string(removed) + " stale peer(s)");
             }
 
             for (int i = 0; i < 30 && g_running.load(); i++) {
