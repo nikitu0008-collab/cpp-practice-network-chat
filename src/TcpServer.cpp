@@ -1,6 +1,7 @@
 #include "../include/TcpServer.hpp"
 
 #include <chrono>
+#include <memory>
 #include <thread>
 #include <vector>
 
@@ -49,9 +50,24 @@ auto TcpServer::listen(u16 port, i32 backlog) -> bool {
 
 auto TcpServer::acceptLoop(std::atomic<bool> &running, PeerManager &peers,
                            const std::string &self_id, const std::string &self_nick) -> void {
-    std::vector<std::thread> workers;
+    struct Worker {
+        std::thread thread;
+        std::shared_ptr<std::atomic<bool>> finished;
+    };
+    std::vector<Worker> workers;
 
     while (running.load()) {
+        for (auto it = workers.begin(); it != workers.end();) {
+            if (it->finished->load()) {
+                if (it->thread.joinable()) {
+                    it->thread.join();
+                }
+                it = workers.erase(it);
+            } else {
+                it++;
+            }
+        }
+
         if (!isOpen()) {
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
             continue;
@@ -83,16 +99,19 @@ auto TcpServer::acceptLoop(std::atomic<bool> &running, PeerManager &peers,
             }
         }
 
-        workers.emplace_back(
-            [client_sock, client_ip, &peers, &self_id, &self_nick]() mutable -> void {
+        auto finished = std::make_shared<std::atomic<bool>>(false);
+        std::thread worker(
+            [client_sock, client_ip, &peers, &self_id, &self_nick, finished]() mutable {
                 handleClient(client_sock, client_ip, peers, self_id, self_nick);
                 closeSocket(client_sock);
+                finished->store(true);
             });
+        workers.push_back(Worker{std::move(worker), finished});
     }
 
-    for (std::thread &worker : workers) {
-        if (worker.joinable()) {
-            worker.join();
+    for (Worker &worker : workers) {
+        if (worker.thread.joinable()) {
+            worker.thread.join();
         }
     }
 }
