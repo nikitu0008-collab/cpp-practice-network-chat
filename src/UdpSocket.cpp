@@ -21,15 +21,8 @@ auto UdpSocket::bindPort(u16 port) -> bool {
     }
 
     int reuse = 1;
-#ifdef _WIN32
     setsockopt(socket_, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char *>(&reuse),
                sizeof(reuse));
-#else
-    setsockopt(socket_, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse));
-#ifdef SO_REUSEPORT
-    setsockopt(socket_, SOL_SOCKET, SO_REUSEPORT, &reuse, sizeof(reuse));
-#endif
-#endif
 
     sockaddr_in address{};
     address.sin_family = AF_INET;
@@ -49,12 +42,8 @@ auto UdpSocket::enableBroadcast(bool enabled) -> bool {
     }
 
     const int value = enabled ? 1 : 0;
-#ifdef _WIN32
     return setsockopt(socket_, SOL_SOCKET, SO_BROADCAST, reinterpret_cast<const char *>(&value),
                       sizeof(value)) == 0;
-#else
-    return setsockopt(socket_, SOL_SOCKET, SO_BROADCAST, &value, sizeof(value)) == 0;
-#endif
 }
 
 auto UdpSocket::setRecvTimeoutMs(i32 milliseconds) -> bool {
@@ -62,16 +51,9 @@ auto UdpSocket::setRecvTimeoutMs(i32 milliseconds) -> bool {
         return false;
     }
 
-#ifdef _WIN32
     const DWORD timeout = static_cast<DWORD>(milliseconds);
     return setsockopt(socket_, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char *>(&timeout),
                       sizeof(timeout)) == 0;
-#else
-    timeval timeout{};
-    timeout.tv_sec = milliseconds / 1000;
-    timeout.tv_usec = (milliseconds % 1000) * 1000;
-    return setsockopt(socket_, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) == 0;
-#endif
 }
 
 auto UdpSocket::sendTo(const std::string &ip, u16 port, const std::string &data) const -> bool {
@@ -103,11 +85,7 @@ auto UdpSocket::recvFrom(std::string &out_data, std::string &sender_ip, u16 &sen
 
     std::string buffer(1024, '\n');
     sockaddr_in sender{};
-#ifdef _WIN32
     int sender_size = static_cast<int>(sizeof(sender));
-#else
-    socklen_t sender_size = static_cast<socklen_t>(sizeof(sender));
-#endif
     const int received = ::recvfrom(socket_, buffer.data(), static_cast<int>(buffer.size()), 0,
                                     reinterpret_cast<sockaddr *>(&sender), &sender_size);
     if (received <= 0) {

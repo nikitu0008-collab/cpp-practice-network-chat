@@ -14,11 +14,7 @@
 #include <string>
 #include <thread>
 
-#ifdef _WIN32
 #include <windows.h>
-#else
-#include <unistd.h>
-#endif
 
 std::atomic<bool> g_running{true};
 std::mutex g_console_mutex;
@@ -37,11 +33,7 @@ static auto makeDefaultId() -> std::string {
     const std::chrono::milliseconds ms =
         std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch());
     const long long ms_value = ms.count();
-#ifdef _WIN32
     const unsigned long pid = static_cast<unsigned long>(::GetCurrentProcessId());
-#else
-    const unsigned long pid = static_cast<unsigned long>(::getpid());
-#endif
     // "1205_" — префикс группы из ТЗ; pid + полный timestamp дают уникальность
     return "1205_" + std::to_string(pid) + "_" + std::to_string(ms_value);
 }

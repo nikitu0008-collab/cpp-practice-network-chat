@@ -6,27 +6,17 @@ auto closeSocket(SocketHandle &s) -> void {
     if (s == k_invalid_socket) {
         return;
     }
-#ifdef _WIN32
     ::closesocket(s);
-#else
-    ::close(s);
-#endif
     s = k_invalid_socket;
 }
 
 auto netStartup() -> bool {
-#ifdef _WIN32
     WSADATA wsa{};
     return WSAStartup(MAKEWORD(2, 2), &wsa) == 0;
-#else
-    return true;
-#endif
 }
 
 auto netCleanup() -> void {
-#ifdef _WIN32
     WSACleanup();
-#endif
 }
 
 auto makeMessage(const std::string &type, const std::string &sender_id, const std::string &nick,

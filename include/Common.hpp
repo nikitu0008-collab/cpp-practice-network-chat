@@ -15,7 +15,6 @@ using i16 = std::int16_t;
 using i32 = std::int32_t;
 using i64 = std::int64_t;
 
-#ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -24,14 +23,6 @@ using i64 = std::int64_t;
 #include <ws2tcpip.h>
 using SocketHandle = SOCKET;
 constexpr SocketHandle k_invalid_socket = INVALID_SOCKET;
-#else
-#include <arpa/inet.h>
-#include <netinet/in.h>
-#include <sys/socket.h>
-#include <unistd.h>
-using SocketHandle = int;
-constexpr SocketHandle k_invalid_socket = -1;
-#endif
 
 constexpr u16 k_chat_port = 49500;
 constexpr std::string_view k_proto = "ITTOP|1";

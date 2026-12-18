@@ -16,12 +16,8 @@ auto TcpServer::listen(u16 port, i32 backlog) -> bool {
     }
 
     int reuse = 1;
-#ifdef _WIN32
     setsockopt(listen_socket_, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char *>(&reuse),
                sizeof(reuse));
-#else
-    setsockopt(listen_socket_, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse));
-#endif
 
     sockaddr_in server_info{};
     server_info.sin_family = AF_INET;
@@ -63,11 +59,7 @@ auto TcpServer::acceptLoop(std::atomic<bool> &running, PeerManager &peers,
         }
 
         sockaddr_in client_info{};
-#ifdef _WIN32
         int client_info_size = static_cast<int>(sizeof(client_info));
-#else
-        socklen_t client_info_size = static_cast<socklen_t>(sizeof(client_info));
-#endif
         SocketHandle client_sock =
             ::accept(listen_socket_, reinterpret_cast<sockaddr *>(&client_info), &client_info_size);
         if (client_sock == k_invalid_socket) {
@@ -107,17 +99,9 @@ auto TcpServer::acceptLoop(std::atomic<bool> &running, PeerManager &peers,
 }
 
 auto TcpServer::setSocketRecvTimeout(SocketHandle sock, i32 milliseconds) -> bool {
-#ifdef _WIN32
     const DWORD timeout = static_cast<DWORD>(milliseconds);
     return setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char *>(&timeout),
                       sizeof(timeout)) == 0;
-#else
-    timeval timeout;
-    timeout.tv_sec = milliseconds / 1000;
-    timeout.tv_usec = (milliseconds % 1000) * 1000;
-    return setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char *>(&timeout),
-                      sizeof(timeout)) == 0;
-#endif
 }
 
 auto TcpServer::sendAll(SocketHandle sock, const std::string &data) -> bool {
