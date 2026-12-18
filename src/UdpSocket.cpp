@@ -1,14 +1,12 @@
 #include "../include/UdpSocket.hpp"
 
-#include <print>
-
 UdpSocket::~UdpSocket() { close(); }
 
 auto UdpSocket::open() -> bool {
     close();
     socket_ = ::socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
     if (socket_ == k_invalid_socket) {
-        std::println(stderr, "[UDP] socket() failed");
+        logError("[UDP] socket() failed");
         return false;
     }
     return true;
@@ -16,7 +14,7 @@ auto UdpSocket::open() -> bool {
 
 auto UdpSocket::bindPort(u16 port) -> bool {
     if (!isOpen()) {
-        std::println(stderr, "[UDP] bindPort(): socket is not open");
+        logError("[UDP] bindPort(): socket is not open");
         return false;
     }
 
@@ -30,7 +28,7 @@ auto UdpSocket::bindPort(u16 port) -> bool {
     address.sin_addr.s_addr = htonl(INADDR_ANY);
     if (::bind(socket_, reinterpret_cast<sockaddr *>(&address),
                static_cast<int>(sizeof(address))) != 0) {
-        std::println(stderr, "[UDP] bind() failed on port {}", port);
+        logError("[UDP] bind() failed on port " + std::to_string(port));
         return false;
     }
     return true;
@@ -65,7 +63,7 @@ auto UdpSocket::sendTo(const std::string &ip, u16 port, const std::string &data)
     target.sin_family = AF_INET;
     target.sin_port = htons(port);
     if (inet_pton(AF_INET, ip.c_str(), &target.sin_addr) != 1) {
-        std::println(stderr, "[UDP] invalid address: {}", ip);
+        logError("[UDP] invalid address: " + ip);
         return false;
     }
 

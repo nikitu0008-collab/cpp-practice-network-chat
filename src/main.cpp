@@ -9,7 +9,6 @@
 #include <csignal>
 #include <cstdlib>
 #include <iostream>
-#include <mutex>
 #include <optional>
 #include <print>
 #include <string>
@@ -18,15 +17,7 @@
 #include <windows.h>
 
 std::atomic<bool> g_running{true};
-std::mutex g_console_mutex;
-
 static auto signalHandler(int) -> void { g_running.store(false); }
-
-static auto printLine(std::string_view text) noexcept -> void {
-    g_console_mutex.lock();
-    std::println("{}", text);
-    g_console_mutex.unlock();
-}
 
 [[nodiscard]]
 static auto makeDefaultId() -> std::string {
@@ -43,7 +34,7 @@ auto main() -> int {
     std::signal(SIGINT, signalHandler);
 
     if (!netStartup()) {
-        std::println(stderr, "Failed to initialize networking (WSAStartup)");
+        logError("Failed to initialize networking (WSAStartup)");
         return 1;
     }
 
@@ -61,7 +52,7 @@ auto main() -> int {
             nick = "User";
         }
         if (nick.find('|') != std::string::npos) {
-            std::println(stderr, "Nickname must not contain '|'");
+            logError("Nickname must not contain '|'");
             continue;
         }
         break;
@@ -80,31 +71,31 @@ auto main() -> int {
             break;
         }
         if (self_id.find('|') != std::string::npos || self_id.find(' ') != std::string::npos) {
-            std::println(stderr, "Sender ID must not contain '|' or spaces");
+            logError("Sender ID must not contain '|' or spaces");
             continue;
         }
         break;
     }
 
-    std::println("Starting as {} ({}) on port {}", nick, self_id, k_chat_port);
-    std::println("Commands: /list, /msg <SENDER_ID> <text>, /exit");
+    logLine("Starting as " + nick + " (" + self_id + ") on port " + std::to_string(k_chat_port));
+    logLine("Commands: /list, /msg <SENDER_ID> <text>, /exit");
 
     UdpSocket udp;
     TcpServer server;
     PeerManager peers;
 
     if (!udp.open()) {
-        std::println(stderr, "[UDP] open() failed");
+        logError("[UDP] open() failed");
     } else if (!udp.enableBroadcast(true)) {
-        std::println(stderr, "[UDP] enableBroadcast() failed");
+        logError("[UDP] enableBroadcast() failed");
     } else if (!udp.bindPort(k_chat_port)) {
-        std::println(stderr, "[UDP] bindPort() failed on port {}", k_chat_port);
+        logError("[UDP] bindPort() failed on port " + std::to_string(k_chat_port));
     } else if (!udp.setRecvTimeoutMs(500)) {
-        std::println(stderr, "[UDP] setRecvTimeoutMs() failed");
+        logError("[UDP] setRecvTimeoutMs() failed");
     }
 
     if (!server.listen(k_chat_port)) {
-        std::println(stderr, "[TCP] listen() failed on port {}", k_chat_port);
+        logError("[TCP] listen() failed on port " + std::to_string(k_chat_port));
     }
 
     const std::string broadcast_address = "255.255.255.255";
@@ -116,7 +107,7 @@ auto main() -> int {
 
         while (g_running.load()) {
             if (!udp.sendTo(broadcast_address, k_chat_port, announce) && !warned) {
-                std::println(stderr, "[UDP] broadcast failed");
+                logError("[UDP] broadcast failed");
                 warned = true;
             }
 
@@ -124,7 +115,7 @@ auto main() -> int {
             if (now - last_cleanup >= k_cleanup_interval) {
                 const std::size_t removed = peers.removeStale(k_cleanup_interval);
                 if (removed > 0) {
-                    std::println("[UDP] removed {} stale peer(s)", removed);
+                    logLine("[UDP] removed " + std::to_string(removed) + " stale peer(s)");
                 }
                 last_cleanup = now;
             }
@@ -154,7 +145,7 @@ auto main() -> int {
 
             if (msg.type == "BYE") {
                 if (peers.remove(msg.sender_id)) {
-                    std::println("[UDP] peer left: {} ({})", msg.nick, msg.sender_id);
+                    logLine("[UDP] peer left: " + msg.nick + " (" + msg.sender_id + ")");
                 }
                 continue;
             }
@@ -170,8 +161,8 @@ auto main() -> int {
             const bool is_new = !peers.find(msg.sender_id).has_value();
             peers.addOrUpdate(peer);
             if (is_new) {
-                std::println("[UDP] discovered {} ({}) at {}:{}", peer.nick, peer.id, peer.ip,
-                             peer.port);
+                logLine("[UDP] discovered " + peer.nick + " (" + peer.id + ") at " + peer.ip +
+                        ":" + std::to_string(peer.port));
             }
         }
     });
@@ -194,12 +185,12 @@ auto main() -> int {
         if (line == "/list") {
             const std::vector<Peer> list = peers.snapshot();
             if (list.empty()) {
-                printLine("No peers discovered yet");
+                logLine("No peers discovered yet");
             } else {
-                printLine("Known peers:");
+                logLine("Known peers:");
                 for (std::size_t i = 0; i < list.size(); i++) {
                     const Peer &p = list.at(i);
-                    printLine(" - " + p.nick + " | id=" + p.id + " | " + p.ip + ":" +
+                    logLine(" - " + p.nick + " | id=" + p.id + " | " + p.ip + ":" +
                               std::to_string(p.port));
                 }
             }
@@ -210,38 +201,38 @@ auto main() -> int {
         if (line.rfind("/msg ", 0) == 0) {
             const std::size_t space = line.find(' ', 5);
             if (space == std::string::npos) {
-                printLine("Usage: /msg <SENDER_ID> <text>");
+                logLine("Usage: /msg <SENDER_ID> <text>");
             } else {
                 const std::string target_id = line.substr(5, space - 5);
                 const std::string text = trim(line.substr(space + 1));
                 if (target_id.empty() || text.empty()) {
-                    printLine("Usage: /msg <SENDER_ID> <text>");
+                    logLine("Usage: /msg <SENDER_ID> <text>");
                 } else if (text.find('\n') != std::string::npos ||
                            text.find('\r') != std::string::npos) {
-                    printLine("Message text must not contain newline");
+                    logLine("Message text must not contain newline");
                 } else if (target_id == self_id) {
-                    printLine("Cannot send a message to yourself");
+                    logLine("Cannot send a message to yourself");
                 } else {
                     const std::optional<Peer> peer = peers.find(target_id);
                     if (!peer.has_value()) {
-                        printLine("Peer not found: " + target_id);
+                        logLine("Peer not found: " + target_id);
                     } else {
                         TcpClient msg_client;
                         if (!msg_client.connectTo(peer->ip, peer->port)) {
-                            std::println(stderr, "[TCP] failed to connect to {}:{}", peer->ip,
-                                         peer->port);
+                            logError("[TCP] failed to connect to " + peer->ip + ":" +
+                                     std::to_string(peer->port));
                         } else if (!msg_client.sendAll(
                                        makeMessage("MSG", self_id, nick, text) + "\n")) {
-                            std::println(stderr, "[TCP] failed to send message to {}", peer->nick);
+                            logError("[TCP] failed to send message to " + peer->nick);
                         } else {
                             std::string reply;
                             ChatMessage ack;
                             if (msg_client.recvLine(reply) && parseMessage(reply, ack) &&
                                 ack.type == "ACK") {
-                                printLine("[TCP] ACK from " + ack.nick + " (" + ack.sender_id +
+                                logLine("[TCP] ACK from " + ack.nick + " (" + ack.sender_id +
                                           ")");
                             } else {
-                                std::println(stderr, "[TCP] no ACK from {}", peer->nick);
+                                logError("[TCP] no ACK from " + peer->nick);
                             }
                         }
                     }
@@ -251,14 +242,14 @@ auto main() -> int {
             std::cout.flush();
             continue;
         }
-        printLine("Unknown command. Use /list, /msg <SENDER_ID> <text>, /exit");
+        logLine("Unknown command. Use /list, /msg <SENDER_ID> <text>, /exit");
         std::print("> ");
         std::cout.flush();
     }
 
     g_running.store(false);
     if (!udp.sendTo(broadcast_address, k_chat_port, makeMessage("BYE", self_id, nick, ""))) {
-        std::println(stderr, "[UDP] failed to send BYE");
+        logError("[UDP] failed to send BYE");
     }
     udp.close();
     server.close();
@@ -274,6 +265,6 @@ auto main() -> int {
     }
 
     netCleanup();
-    printLine("Bye.");
+    logLine("Bye.");
     return EXIT_SUCCESS;
 }

@@ -1,14 +1,12 @@
 #include "../include/TcpClient.hpp"
 
-#include <print>
-
 TcpClient::~TcpClient() { close(); }
 
 auto TcpClient::connectTo(const std::string &ip, u16 port) -> bool {
     close();
     socket_ = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
     if (socket_ == k_invalid_socket) {
-        std::println(stderr, "[TCP] socket() failed");
+        logError("[TCP] socket() failed");
         return false;
     }
 
@@ -21,14 +19,14 @@ auto TcpClient::connectTo(const std::string &ip, u16 port) -> bool {
     server_info.sin_port = htons(port);
 
     if (inet_pton(AF_INET, ip.c_str(), &server_info.sin_addr) != 1) {
-        std::println(stderr, "[TCP] invalid address: {}", ip);
+        logError("[TCP] invalid address: " + ip);
         close();
         return false;
     }
 
     if (::connect(socket_, reinterpret_cast<sockaddr *>(&server_info),
                   static_cast<int>(sizeof(server_info))) != 0) {
-        std::println(stderr, "[TCP] connect() failed: {}:{}", ip, port);
+        logError("[TCP] connect() failed: " + ip + ":" + std::to_string(port));
         close();
         return false;
     }

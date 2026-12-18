@@ -1,6 +1,12 @@
 #include "../include/Common.hpp"
 
+#include <mutex>
+#include <print>
 #include <vector>
+
+namespace {
+std::mutex g_log_mutex;
+}
 
 auto closeSocket(SocketHandle &s) -> void {
     if (s == k_invalid_socket) {
@@ -69,4 +75,14 @@ auto trim(const std::string &s) -> std::string {
     }
     const std::size_t b = s.find_last_not_of(" \t\r\n");
     return s.substr(a, b - a + 1);
+}
+
+auto logLine(const std::string &text) -> void {
+    std::lock_guard<std::mutex> lock(g_log_mutex);
+    std::println("{}", text);
+}
+
+auto logError(const std::string &text) -> void {
+    std::lock_guard<std::mutex> lock(g_log_mutex);
+    std::println(stderr, "{}", text);
 }

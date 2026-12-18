@@ -1,7 +1,6 @@
 #include "../include/TcpServer.hpp"
 
 #include <chrono>
-#include <print>
 #include <thread>
 #include <vector>
 
@@ -11,7 +10,7 @@ auto TcpServer::listen(u16 port, i32 backlog) -> bool {
     close();
     listen_socket_ = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
     if (listen_socket_ == k_invalid_socket) {
-        std::println(stderr, "[TCP] socket() failed");
+        logError("[TCP] socket() failed");
         return false;
     }
 
@@ -26,25 +25,25 @@ auto TcpServer::listen(u16 port, i32 backlog) -> bool {
 
     if (::bind(listen_socket_, reinterpret_cast<sockaddr *>(&server_info),
                static_cast<int>(sizeof(server_info))) != 0) {
-        std::println(stderr, "[TCP] bind() failed on port {}", port);
+        logError("[TCP] bind() failed on port " + std::to_string(port));
         close();
         return false;
     }
 
     if (::listen(listen_socket_, backlog) != 0) {
-        std::println(stderr, "[TCP] listen() failed on port {}", port);
+        logError("[TCP] listen() failed on port " + std::to_string(port));
         close();
         return false;
     }
 
     const bool timeout_set = setSocketRecvTimeout(listen_socket_, 1000);
     if (!timeout_set) {
-        std::println(stderr, "[TCP] failed to set listen timeout");
+        logError("[TCP] failed to set listen timeout");
         close();
         return false;
     }
 
-    std::println("[TCP] listening on port {}", port);
+    logLine("[TCP] listening on port " + std::to_string(port));
     return true;
 }
 
@@ -69,7 +68,7 @@ auto TcpServer::acceptLoop(std::atomic<bool> &running, PeerManager &peers,
 
         const bool client_timeout_set = setSocketRecvTimeout(client_sock, 2000);
         if (!client_timeout_set) {
-            std::println(stderr, "[TCP] failed to set client timeout");
+            logError("[TCP] failed to set client timeout");
         }
 
         std::string client_ip(INET_ADDRSTRLEN, '\0');
@@ -153,7 +152,7 @@ auto TcpServer::handleClient(SocketHandle client_sock, const std::string &client
 
     ChatMessage msg;
     if (!parseMessage(line, msg)) {
-        std::println("[TCP] invalid message from {}", client_ip);
+        logLine("[TCP] invalid message from " + client_ip);
         return;
     }
 
@@ -164,16 +163,16 @@ auto TcpServer::handleClient(SocketHandle client_sock, const std::string &client
         peer.ip = client_ip;
         peers.addOrUpdate(peer);
 
-        std::println("[MSG] {} ({}): {}", msg.nick, msg.sender_id, msg.payload);
+        logLine("[MSG] " + msg.nick + " (" + msg.sender_id + "): " + msg.payload);
         const std::string ack = makeMessage("ACK", self_id, self_nick, "") + "\n";
         const bool ok = sendAll(client_sock, ack);
         if (!ok) {
-            std::println(stderr, "[TCP] failed to send ACK to {}", client_ip);
+            logError("[TCP] failed to send ACK to " + client_ip);
         }
         return;
     }
 
-    std::println("[TCP] unsupported message type '{}' from {}", msg.type, client_ip);
+    logLine("[TCP] unsupported message type '" + msg.type + "' from " + client_ip);
 }
 
 auto TcpServer::close() -> void { closeSocket(listen_socket_); }

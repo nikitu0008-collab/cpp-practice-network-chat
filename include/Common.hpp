@@ -45,3 +45,5 @@ auto makeMessage(const std::string &type, const std::string &sender_id, const st
                  const std::string &payload) -> std::string;
 auto parseMessage(const std::string &line, ChatMessage &out) -> bool;
 auto trim(const std::string &s) -> std::string;
+auto logLine(const std::string &text) -> void;
+auto logError(const std::string &text) -> void;
