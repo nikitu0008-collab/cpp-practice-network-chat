@@ -12,6 +12,10 @@ auto TcpClient::connectTo(const std::string &ip, u16 port) -> bool {
         return false;
     }
 
+    const DWORD timeout = 3000;
+    setsockopt(socket_, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char *>(&timeout),
+               sizeof(timeout));
+
     sockaddr_in server_info{};
     server_info.sin_family = AF_INET;
     server_info.sin_port = htons(port);

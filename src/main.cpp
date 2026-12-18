@@ -10,6 +10,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <mutex>
+#include <optional>
 #include <print>
 #include <string>
 #include <thread>
@@ -90,7 +91,6 @@ auto main() -> int {
 
     UdpSocket udp;
     TcpServer server;
-    TcpClient client;
     PeerManager peers;
 
     if (!udp.open()) {
@@ -208,7 +208,45 @@ auto main() -> int {
             continue;
         }
         if (line.rfind("/msg ", 0) == 0) {
-            std::println("[TCP] client ready={}, send not implemented", client.isOpen());
+            const std::size_t space = line.find(' ', 5);
+            if (space == std::string::npos) {
+                printLine("Usage: /msg <SENDER_ID> <text>");
+            } else {
+                const std::string target_id = line.substr(5, space - 5);
+                const std::string text = trim(line.substr(space + 1));
+                if (target_id.empty() || text.empty()) {
+                    printLine("Usage: /msg <SENDER_ID> <text>");
+                } else if (text.find('\n') != std::string::npos ||
+                           text.find('\r') != std::string::npos) {
+                    printLine("Message text must not contain newline");
+                } else if (target_id == self_id) {
+                    printLine("Cannot send a message to yourself");
+                } else {
+                    const std::optional<Peer> peer = peers.find(target_id);
+                    if (!peer.has_value()) {
+                        printLine("Peer not found: " + target_id);
+                    } else {
+                        TcpClient msg_client;
+                        if (!msg_client.connectTo(peer->ip, peer->port)) {
+                            std::println(stderr, "[TCP] failed to connect to {}:{}", peer->ip,
+                                         peer->port);
+                        } else if (!msg_client.sendAll(
+                                       makeMessage("MSG", self_id, nick, text) + "\n")) {
+                            std::println(stderr, "[TCP] failed to send message to {}", peer->nick);
+                        } else {
+                            std::string reply;
+                            ChatMessage ack;
+                            if (msg_client.recvLine(reply) && parseMessage(reply, ack) &&
+                                ack.type == "ACK") {
+                                printLine("[TCP] ACK from " + ack.nick + " (" + ack.sender_id +
+                                          ")");
+                            } else {
+                                std::println(stderr, "[TCP] no ACK from {}", peer->nick);
+                            }
+                        }
+                    }
+                }
+            }
             std::print("> ");
             std::cout.flush();
             continue;
@@ -219,7 +257,9 @@ auto main() -> int {
     }
 
     g_running.store(false);
-    udp.sendTo(broadcast_address, k_chat_port, makeMessage("BYE", self_id, nick, ""));
+    if (!udp.sendTo(broadcast_address, k_chat_port, makeMessage("BYE", self_id, nick, ""))) {
+        std::println(stderr, "[UDP] failed to send BYE");
+    }
     udp.close();
     server.close();
 
