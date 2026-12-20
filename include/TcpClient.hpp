@@ -6,7 +6,7 @@
 
 class TcpClient {
   public:
-    TcpClient() = default;
+    TcpClient() {}
     ~TcpClient();
 
     [[nodiscard]]

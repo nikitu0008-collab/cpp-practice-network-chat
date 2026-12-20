@@ -2,6 +2,7 @@
 
 UdpSocket::~UdpSocket() { close(); }
 
+[[nodiscard]]
 auto UdpSocket::open() -> bool {
     close();
     socket_ = ::socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
@@ -12,6 +13,7 @@ auto UdpSocket::open() -> bool {
     return true;
 }
 
+[[nodiscard]]
 auto UdpSocket::bindPort(u16 port) -> bool {
     if (!isOpen()) {
         logError("[UDP] bindPort(): socket is not open");
@@ -34,6 +36,7 @@ auto UdpSocket::bindPort(u16 port) -> bool {
     return true;
 }
 
+[[nodiscard]]
 auto UdpSocket::enableBroadcast(bool enabled) -> bool {
     if (!isOpen()) {
         return false;
@@ -44,6 +47,7 @@ auto UdpSocket::enableBroadcast(bool enabled) -> bool {
                       sizeof(value)) == 0;
 }
 
+[[nodiscard]]
 auto UdpSocket::setRecvTimeoutMs(i32 milliseconds) -> bool {
     if (!isOpen()) {
         return false;
@@ -54,6 +58,7 @@ auto UdpSocket::setRecvTimeoutMs(i32 milliseconds) -> bool {
                       sizeof(timeout)) == 0;
 }
 
+[[nodiscard]]
 auto UdpSocket::sendTo(const std::string &ip, u16 port, const std::string &data) const -> bool {
     if (socket_ == k_invalid_socket) {
         return false;
@@ -73,6 +78,7 @@ auto UdpSocket::sendTo(const std::string &ip, u16 port, const std::string &data)
     return sent == static_cast<int>(data.size());
 }
 
+[[nodiscard]]
 auto UdpSocket::recvFrom(std::string &out_data, std::string &sender_ip, u16 &sender_port) -> i32 {
     out_data.clear();
     sender_ip.clear();
@@ -102,4 +108,7 @@ auto UdpSocket::recvFrom(std::string &out_data, std::string &sender_ip, u16 &sen
 
 auto UdpSocket::close() -> void { closeSocket(socket_); }
 
-auto UdpSocket::isOpen() const -> bool { return socket_ != k_invalid_socket; }
+[[nodiscard]]
+auto UdpSocket::isOpen() const -> bool {
+    return socket_ != k_invalid_socket;
+}

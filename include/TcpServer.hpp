@@ -8,7 +8,7 @@
 
 class TcpServer {
   public:
-    TcpServer() = default;
+    TcpServer() {}
     ~TcpServer();
 
     [[nodiscard]]

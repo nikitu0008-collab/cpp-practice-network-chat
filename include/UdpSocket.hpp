@@ -6,7 +6,7 @@
 
 class UdpSocket {
   public:
-    UdpSocket() = default;
+    UdpSocket() {}
     ~UdpSocket();
 
     [[nodiscard]]

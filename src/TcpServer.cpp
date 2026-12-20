@@ -99,7 +99,7 @@ auto TcpServer::acceptLoop(std::atomic<bool> &running, PeerManager &peers,
             }
         }
 
-        auto finished = std::make_shared<std::atomic<bool>>(false);
+        const auto finished = std::make_shared<std::atomic<bool>>(false);
         std::thread worker(
             [client_sock, client_ip, &peers, &self_id, &self_nick, finished]() mutable {
                 handleClient(client_sock, client_ip, peers, self_id, self_nick);
@@ -116,6 +116,7 @@ auto TcpServer::acceptLoop(std::atomic<bool> &running, PeerManager &peers,
     }
 }
 
+[[nodiscard]]
 auto TcpServer::setSocketRecvTimeout(SocketHandle sock, i32 milliseconds) -> bool {
     const DWORD timeout = static_cast<DWORD>(milliseconds);
     return setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char *>(&timeout),
@@ -126,7 +127,6 @@ auto TcpServer::sendAll(SocketHandle sock, const std::string &data) -> bool {
     if (sock == k_invalid_socket) {
         return false;
     }
-
     std::size_t total_sent = 0;
     while (total_sent < data.size()) {
         const int sent_bytes =
@@ -139,13 +139,13 @@ auto TcpServer::sendAll(SocketHandle sock, const std::string &data) -> bool {
     return true;
 }
 
+[[nodiscard]]
 auto TcpServer::recvLine(SocketHandle sock, std::string &line) -> bool {
     line.clear();
     if (sock == k_invalid_socket) {
         return false;
     }
-
-    std::string ch(1, '\0');
+    std::string ch(1, '\n');
     while (true) {
         const int received = ::recv(sock, ch.data(), 1, 0);
         if (received <= 0) {
@@ -196,4 +196,7 @@ auto TcpServer::handleClient(SocketHandle client_sock, const std::string &client
 
 auto TcpServer::close() -> void { closeSocket(listen_socket_); }
 
-auto TcpServer::isOpen() const -> bool { return listen_socket_ != k_invalid_socket; }
+[[nodiscard]]
+auto TcpServer::isOpen() const -> bool {
+    return listen_socket_ != k_invalid_socket;
+}

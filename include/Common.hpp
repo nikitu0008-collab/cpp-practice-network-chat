@@ -38,12 +38,16 @@ struct ChatMessage {
 };
 
 auto closeSocket(SocketHandle &s) -> void;
+[[nodiscard]]
 auto netStartup() -> bool;
 auto netCleanup() -> void;
 
+[[nodiscard]]
 auto makeMessage(const std::string &type, const std::string &sender_id, const std::string &nick,
                  const std::string &payload) -> std::string;
+[[nodiscard]]
 auto parseMessage(const std::string &line, ChatMessage &out) -> bool;
+[[nodiscard]]
 auto trim(const std::string &s) -> std::string;
 auto logLine(const std::string &text) -> void;
 auto logError(const std::string &text) -> void;

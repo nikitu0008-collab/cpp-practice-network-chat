@@ -166,8 +166,8 @@ auto main() -> int {
             const bool is_new = !peers.find(msg.sender_id).has_value();
             peers.addOrUpdate(peer);
             if (is_new) {
-                logLine("[UDP] discovered " + peer.nick + " (" + peer.id + ") at " + peer.ip +
-                        ":" + std::to_string(peer.port));
+                logLine("[UDP] discovered " + peer.nick + " (" + peer.id + ") at " + peer.ip + ":" +
+                        std::to_string(peer.port));
             }
         }
     });
@@ -196,7 +196,7 @@ auto main() -> int {
                 for (std::size_t i = 0; i < list.size(); i++) {
                     const Peer &p = list.at(i);
                     logLine(" - " + p.nick + " | id=" + p.id + " | " + p.ip + ":" +
-                              std::to_string(p.port));
+                            std::to_string(p.port));
                 }
             }
             std::print("> ");
@@ -226,16 +226,15 @@ auto main() -> int {
                         if (!msg_client.connectTo(peer->ip, peer->port)) {
                             logError("[TCP] failed to connect to " + peer->ip + ":" +
                                      std::to_string(peer->port));
-                        } else if (!msg_client.sendAll(
-                                       makeMessage("MSG", self_id, nick, text) + "\n")) {
+                        } else if (!msg_client.sendAll(makeMessage("MSG", self_id, nick, text) +
+                                                       "\n")) {
                             logError("[TCP] failed to send message to " + peer->nick);
                         } else {
                             std::string reply;
                             ChatMessage ack;
                             if (msg_client.recvLine(reply) && parseMessage(reply, ack) &&
                                 ack.type == "ACK") {
-                                logLine("[TCP] ACK from " + ack.nick + " (" + ack.sender_id +
-                                          ")");
+                                logLine("[TCP] ACK from " + ack.nick + " (" + ack.sender_id + ")");
                             } else {
                                 logError("[TCP] no ACK from " + peer->nick);
                             }

@@ -12,7 +12,7 @@
 
 class PeerManager {
   public:
-    PeerManager() = default;
+    PeerManager() {}
 
     auto addOrUpdate(const Peer &peer) -> void;
     [[nodiscard]]

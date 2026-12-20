@@ -3,6 +3,7 @@
 #include <mutex>
 #include <print>
 #include <vector>
+#include <winsock2.h>
 
 namespace {
 std::mutex g_log_mutex;
@@ -16,20 +17,21 @@ auto closeSocket(SocketHandle &s) -> void {
     s = k_invalid_socket;
 }
 
+[[nodiscard]]
 auto netStartup() -> bool {
     WSADATA wsa{};
     return WSAStartup(MAKEWORD(2, 2), &wsa) == 0;
 }
 
-auto netCleanup() -> void {
-    WSACleanup();
-}
+auto netCleanup() -> void { WSACleanup(); }
 
+[[nodiscard]]
 auto makeMessage(const std::string &type, const std::string &sender_id, const std::string &nick,
                  const std::string &payload) -> std::string {
     return std::string(k_proto) + "|" + type + "|" + sender_id + "|" + nick + "|" + payload;
 }
 
+[[nodiscard]]
 auto parseMessage(const std::string &line, ChatMessage &out) -> bool {
     std::string s = line;
     if (!s.empty() && s.back() == '\r') {
@@ -41,7 +43,7 @@ auto parseMessage(const std::string &line, ChatMessage &out) -> bool {
 
     std::vector<std::string> parts;
     std::size_t start = 0;
-    for (int i = 0; i < 5; i++) {
+    for (size_t i = 0; i < 5; i++) {
         const std::size_t pos = s.find('|', start);
         if (pos == std::string::npos) {
             return false;
@@ -68,6 +70,7 @@ auto parseMessage(const std::string &line, ChatMessage &out) -> bool {
     return true;
 }
 
+[[nodiscard]]
 auto trim(const std::string &s) -> std::string {
     const std::size_t a = s.find_first_not_of(" \t\r\n");
     if (a == std::string::npos) {
