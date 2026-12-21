@@ -2,4 +2,7 @@
 *.o
 *.obj
 build/
+out/
+.cache/
 chat_skeleton
+compile_commands.json
